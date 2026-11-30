@@ -2,6 +2,48 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GAGANATAMA">
+<meta property="og:title" content="GAGANATAMA - Produksi Mesin">
+<meta property="og:description" content="Sistem keuangan dan penjualan GAGANATAMA.">
+<meta property="og:image" content="https://agungswn.github.io/app-gaga/og-image.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://agungswn.github.io/app-gaga/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<script>
+/* ===== PEMBUNGKUS GITHUB PAGES (otomatis nonaktif di dalam Apps Script) =====
+   Di GitHub Pages: link pelanggan (?f= / ?b=) diteruskan ke web app, dan google.script.run
+   diganti fetch POST ke web app (doPost). Di Apps Script: tidak melakukan apa-apa. */
+(function(){
+  var EXEC='https://script.google.com/macros/s/AKfycbwG1ktPr1mSHX04-uANtltmN-1600d3gnxQc0SbfdlVWHZjxSZi3tvmr7VJnW2fzBC72Q/exec';
+  var diAppsScript=(window.google&&google.script&&google.script.run)||/(googleusercontent|google)\.com$/.test(location.hostname);
+  if(diAppsScript) return;
+  if(/[?&](f|b)=/.test(location.search)){ location.replace(EXEC+location.search); return; }
+  function panggil(nama,args){
+    var body;
+    if(nama==='login') body={fn:'login',args:args};
+    else if(nama==='api') body={fn:'api',token:args[0],f:args[1],args:args[2]||[]};
+    else return Promise.reject(new Error('Fungsi tidak didukung: '+nama));
+    return fetch(EXEC,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)})
+      .then(function(r){return r.json();})
+      .then(function(j){ if(!j||!j.ok) throw new Error((j&&j.error)||'Permintaan gagal.'); return j.data; });
+  }
+  function buat(ok,gagal){
+    return new Proxy({},{get:function(_,n){
+      if(n==='withSuccessHandler') return function(f){return buat(f,gagal);};
+      if(n==='withFailureHandler') return function(f){return buat(ok,f);};
+      return function(){
+        var a=[].slice.call(arguments);
+        panggil(n,a).then(function(d){if(ok)ok(d);},function(e){ if(gagal) gagal(e); else console.error(e); });
+      };
+    }});
+  }
+  window.google={script:{run:buat(null,null)}};
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2e3135">
 <title>GAGANATAMA - Akuntansi</title>
@@ -2326,7 +2368,7 @@ GROUP.pos='pos';TITLE.pos='POS Penjualan';
  '<div class="grid">'+
   '<div class="field full"><label for="paPesID">Poin persetujuan (Indonesia)</label><textarea id="paPesID" rows="8" style="min-height:190px"></textarea><div><button type="button" class="btn secondary sm" onclick="posBawaanPes(\'PID\',\'paPesID\')">Kembalikan teks bawaan</button></div></div>'+
   '<div class="field full"><label for="paPesEN">Agreement points (English)</label><textarea id="paPesEN" rows="8" style="min-height:190px"></textarea><div><button type="button" class="btn secondary sm" onclick="posBawaanPes(\'PEN\',\'paPesEN\')">Kembalikan teks bawaan</button></div></div>'+
-  '<div class="field full"><label for="paTamu">Alamat halaman link (berlogo)</label><input id="paTamu" maxlength="300" placeholder="https://agungswn.github.io/gaganatama/"><div class="muted">Alamat halaman pembuka di GitHub Pages. Bila diisi, link dan QR memakai alamat ini sehingga pratinjau di WhatsApp tampil dengan logo dan judul. Kosongkan untuk memakai alamat web app langsung (tanpa logo).</div></div>'+
+  '<div class="field full"><label for="paTamu">Alamat halaman link (berlogo)</label><input id="paTamu" maxlength="300" placeholder="https://agungswn.github.io/app-gaga/"><div class="muted">Alamat halaman pembuka di GitHub Pages. Bila diisi, link dan QR memakai alamat ini sehingga pratinjau di WhatsApp tampil dengan logo dan judul. Kosongkan untuk memakai alamat web app langsung (tanpa logo).</div></div>'+
   '<div class="field full"><label for="paUrl">Alamat web app untuk QR (opsional)</label><input id="paUrl" maxlength="300" placeholder="https://script.google.com/macros/s/.../exec"><div class="muted">Kosongkan agar alamat terdeteksi otomatis. Isi hanya bila QR tidak muncul atau alamatnya salah.</div></div>'+
  '</div>'+
  '<div class="actions pos-edit"><button class="btn primary" type="submit">Simpan Pengaturan</button></div>'+
