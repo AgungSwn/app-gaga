@@ -654,7 +654,7 @@ const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','De
 const pad=n=>String(n).padStart(2,'0');
 function fmt(v){const n=Math.round(Number(v)||0);return n===0?'-':nf.format(n);}
 function rp(v){const n=Math.round(Number(v)||0);return (n<0?'-Rp ':'Rp ')+nf.format(Math.abs(n));}
-function pct(v){return ((Number(v)||0)*100).toFixed(1).replace('.',',')+'%';}
+function pct(v){const x=(Number(v)||0)*100;if(x!==0&&Math.abs(x)<0.05)return (x<0?'-':'')+'<0,1%';return x.toFixed(1).replace('.',',')+'%';}
 function tglId(s){const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||'');return m?`${m[3]} ${BLN[+m[2]-1]} ${m[1]}`:esc(s);}
 function todayLocal(){const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);}
 function fmtInput(el){const d=el.value.replace(/\D/g,'');el.value=d?nf.format(Number(d)):'';}
@@ -876,11 +876,21 @@ function renderLR(){
   const r=state.lr;if(!r)return;const z=$('lrZero').checked;
   const row=x=>`<div class="srow"><span class="sk">${esc(x.kode)}</span><span class="sn">${esc(x.nama)}</span><span class="sv">${fmt(x.jumlah)}</span><span class="sp">${pct(x.persen)}</span></div>`;
   const keep=x=>z||Math.round(x.jumlah)!==0;
+  const tot=(lbl,v,p,cls)=>`<div class="srow tot${cls?' '+cls:''}"><span></span><span>${lbl}</span><span class="sv">${fmt(v)}</span><span class="sp">${p}</span></div>`;
+  const kosong='<div class="srow"><span></span><span class="sn muted">Tidak ada transaksi</span><span></span><span></span></div>';
+  const daftar=a=>{const f=(a||[]).filter(keep);return f.length?f.map(row).join(''):kosong;};
+  if(!r.hpp){ /* server versi lama */
+    $('lrBody').innerHTML=`<div class="stmt"><div class="shead">Pendapatan</div>${daftar(r.pendapatan)}${tot('TOTAL PENDAPATAN',r.totalPendapatan,'100%')}
+      <div class="shead">Beban</div>${daftar(r.beban)}${tot('TOTAL BEBAN',r.totalBeban,pct(r.persenBeban))}
+      <div class="srow big"><span></span><span>LABA BERSIH</span><span class="sv">${rp(r.laba)}</span><span class="sp">${pct(r.persenLaba)}</span></div></div>`;
+    return;
+  }
   $('lrBody').innerHTML=
-   `<div class="stmt"><div class="shead">Pendapatan</div>${r.pendapatan.filter(keep).map(row).join('')}
-      <div class="srow tot"><span></span><span>TOTAL PENDAPATAN</span><span class="sv">${fmt(r.totalPendapatan)}</span><span class="sp">100%</span></div>
-    <div class="shead">Beban</div>${r.beban.filter(keep).map(row).join('')}
-      <div class="srow tot"><span></span><span>TOTAL BEBAN</span><span class="sv">${fmt(r.totalBeban)}</span><span class="sp">${pct(r.persenBeban)}</span></div>
+   `<div class="stmt">
+    <div class="shead">Pendapatan</div>${daftar(r.pendapatan)}${tot('TOTAL PENDAPATAN',r.totalPendapatan,'100%')}
+    <div class="shead">Harga Pokok Penjualan (HPP)</div>${daftar(r.hpp)}${tot('TOTAL HPP',r.totalHpp,pct(r.persenHpp))}
+    <div class="srow big lk"><span></span><span>LABA KOTOR</span><span class="sv">${rp(r.labaKotor)}</span><span class="sp">${pct(r.persenLabaKotor)}</span></div>
+    <div class="shead">Beban Operasional</div>${daftar(r.operasional)}${tot('TOTAL BEBAN OPERASIONAL',r.totalOperasional,pct(r.persenOperasional))}
     <div class="srow big"><span></span><span>LABA BERSIH</span><span class="sv">${rp(r.laba)}</span><span class="sp">${pct(r.persenLaba)}</span></div></div>`;
 }
 
@@ -3241,6 +3251,15 @@ new MutationObserver(()=>pasangTombol()).observe(document.querySelector('.conten
 .sidebar .navbtn.active,.navbtn.active{background:var(--gading)!important;color:#3f4247!important}
 .bn.active{background:var(--gading)!important;color:#3f4247!important}
 @media(max-width:760px){.topbar{min-height:64px!important;padding-bottom:14px!important;border-bottom-width:7px}}
+</style>
+<style id="angkaRapi">
+/* Angka rata: Poppins tidak punya digit berlebar sama, jadi angka memakai font sistem dengan digit tabular */
+.sk,.sv,.sp,.num,td.num,.akk,.pk-kode,.card .value,.pos-total,.inv-row .c-q,.inv-row .c-p,.inv-row .c-a,.inv-tot div,.inv-pay .n{
+  font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif!important;font-variant-numeric:tabular-nums lining-nums;font-feature-settings:"tnum" 1,"lnum" 1}
+.srow .sk{color:#595b5f;font-size:13px;font-weight:600;text-align:left;letter-spacing:.3px}
+.srow .sv{letter-spacing:.2px}
+.srow.lk{background:#5a5e63;margin-top:8px}
+.shead{margin-top:6px}
 </style>
 </body>
 </html>
