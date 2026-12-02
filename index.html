@@ -375,6 +375,8 @@ window.addEventListener('unhandledrejection',function(e){t('Galat: '+((e.reason&
   <div class="navgroup">Transaksi</div>
   <button class="navbtn" data-page="input" onclick="showPage('input')">Input Jurnal</button>
   <button class="navbtn" data-page="jurnal" onclick="showPage('jurnal')">Daftar Jurnal</button>
+  <button class="navbtn" data-page="pemakaian" onclick="showPage('pemakaian')">Pemakaian</button>
+  <button class="navbtn" data-page="stok" onclick="showPage('stok')">Stok Sparepart</button>
   <div class="navgroup">Laporan</div>
   <button class="navbtn" data-page="bukubesar" onclick="showPage('bukubesar')">Buku Besar</button>
   <button class="navbtn" data-page="posting" onclick="showPage('posting')">Neraca Saldo (Posting)</button>
@@ -555,12 +557,16 @@ window.addEventListener('unhandledrejection',function(e){t('Galat: '+((e.reason&
     </section>
 
     <!-- ================= HUB LAINNYA ================= -->
+    <section id="page-pemakaian" class="page stk-page"></section>
+    <section id="page-stok" class="page stk-page"></section>
     <section id="page-pelanggan" class="page dm-page" data-jenis="pelanggan"></section>
     <section id="page-supplier" class="page dm-page" data-jenis="supplier"></section>
     <section id="page-karyawan" class="page dm-page" data-jenis="karyawan"></section>
     <section id="page-lainnya" class="page">
       <h1 class="heading">Lainnya</h1><p class="subtitle">Master data dan pengaturan.</p>
       <div class="hub">
+        <button class="hubitem" onclick="showPage('pemakaian')">Pemakaian<small>Sparepart dipakai untuk rakitan mesin</small></button>
+        <button class="hubitem" onclick="showPage('stok')">Stok Sparepart<small>Stok masuk, sisa stok, kartu stok</small></button>
         <button class="hubitem" onclick="showPage('pelanggan')">Pelanggan<small>Database pelanggan untuk invoice</small></button>
         <button class="hubitem" onclick="showPage('supplier')">Supplier<small>Database pemasok mesin dan sparepart</small></button>
         <button class="hubitem" onclick="showPage('karyawan')">Karyawan<small>Data karyawan, posisi, dan status kerja</small></button>
@@ -685,8 +691,8 @@ function rpc(fn,args,ok,fail){
 }
 
 /* ============ Navigasi ============ */
-const GROUP={dashboard:'dashboard',input:'input',jurnal:'jurnal',laporan:'laporan',bukubesar:'laporan',posting:'laporan',labarugi:'laporan',neraca:'laporan',komparasi:'laporan',opname:'laporan',lainnya:'lainnya',pelanggan:'lainnya',supplier:'lainnya',karyawan:'lainnya',akun:'lainnya',operator:'lainnya',user:'lainnya',profil:'lainnya',sistem:'lainnya'};
-const TITLE={dashboard:'Dashboard',input:'Input Jurnal',jurnal:'Daftar Jurnal',laporan:'Laporan',bukubesar:'Buku Besar',posting:'Neraca Saldo',labarugi:'Laba Rugi',neraca:'Neraca',komparasi:'Komparasi',opname:'Opname Kas',lainnya:'Lainnya',pelanggan:'Pelanggan',supplier:'Supplier',karyawan:'Karyawan',akun:'Kode Akun',operator:'Operator (OPR)',user:'Pengguna',profil:'Profil Usaha',sistem:'Informasi'};
+const GROUP={dashboard:'dashboard',input:'input',jurnal:'jurnal',laporan:'laporan',bukubesar:'laporan',posting:'laporan',labarugi:'laporan',neraca:'laporan',komparasi:'laporan',opname:'laporan',lainnya:'lainnya',pemakaian:'jurnal',stok:'jurnal',pelanggan:'lainnya',supplier:'lainnya',karyawan:'lainnya',akun:'lainnya',operator:'lainnya',user:'lainnya',profil:'lainnya',sistem:'lainnya'};
+const TITLE={dashboard:'Dashboard',input:'Input Jurnal',jurnal:'Daftar Jurnal',laporan:'Laporan',bukubesar:'Buku Besar',posting:'Neraca Saldo',labarugi:'Laba Rugi',neraca:'Neraca',komparasi:'Komparasi',opname:'Opname Kas',lainnya:'Lainnya',pemakaian:'Pemakaian Sparepart',stok:'Stok Sparepart',pelanggan:'Pelanggan',supplier:'Supplier',karyawan:'Karyawan',akun:'Kode Akun',operator:'Operator (OPR)',user:'Pengguna',profil:'Profil Usaha',sistem:'Informasi'};
 const LOADERS={
   dashboard:()=>loadDashboard(),
   input:()=>initInput(),
@@ -699,7 +705,7 @@ const LOADERS={
   opname:()=>initOpname(),
   akun:()=>loadMaster('akun'),operator:()=>loadMaster('operator'),user:()=>loadMaster('user'),
   profil:()=>loadProfile(),
-  pelanggan:()=>window.dmLoad('pelanggan'),supplier:()=>window.dmLoad('supplier'),karyawan:()=>window.dmLoad('karyawan')
+  pemakaian:()=>window.stkLoad('pemakaian'),stok:()=>window.stkLoad('stok'),pelanggan:()=>window.dmLoad('pelanggan'),supplier:()=>window.dmLoad('supplier'),karyawan:()=>window.dmLoad('karyawan')
 };
 function showPage(p){
   document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
@@ -1513,7 +1519,7 @@ const A={peran:'',email:'',nama:''};
 const TK='npdc_sesi';
 const BOLEH={
   Operator:null,
-  Pemilik:['dashboard','jurnal','laporan','bukubesar','posting','labarugi','neraca','komparasi','opname','lainnya','pelanggan','supplier','karyawan','akun','operator','user','profil','sistem'],
+  Pemilik:['dashboard','jurnal','laporan','bukubesar','posting','labarugi','neraca','komparasi','opname','pemakaian','stok','lainnya','pelanggan','supplier','karyawan','akun','operator','user','profil','sistem'],
   Admin:['dashboard','input','jurnal','laporan','bukubesar','lainnya','pelanggan','sistem']
 };
 function boleh(p){const l=BOLEH[A.peran];return !!A.peran&&(l===null||l.indexOf(p)>=0);}
@@ -1853,6 +1859,8 @@ html,body,button,input,select,textarea,table,th,td{font-family:var(--font)}
 .navbtn[data-page=neraca]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M12%203v18M5%207h14'/%3E%3Cpath%20d='M5%207l-3%207a3%203%200%200%200%206%200zM19%207l-3%207a3%203%200%200%200%206%200z'/%3E%3C/svg%3E")}
 .navbtn[data-page=komparasi]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M5%2021V10M12%2021V4M19%2021v-7'/%3E%3C/svg%3E")}
 .navbtn[data-page=opname]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Crect%20x='2'%20y='6'%20width='20'%20height='13'%20rx='2'/%3E%3Cpath%20d='M2%2010h20M16%2014.5h2'/%3E%3C/svg%3E")}
+.navbtn[data-page=pemakaian]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M14.7%206.3a4%204%200%200%200-5.4%205.4L3%2018l3%203%206.3-6.3a4%204%200%200%200%205.4-5.4l-2.5%202.5-2.4-.6-.6-2.4z'/%3E%3C/svg%3E")}
+.navbtn[data-page=stok]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M21%208l-9-5-9%205v8l9%205%209-5z'/%3E%3Cpath%20d='M3%208l9%205%209-5M12%2013v8'/%3E%3C/svg%3E")}
 .navbtn[data-page=pelanggan]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M3%2021v-1a6%206%200%200%201%2012%200v1'/%3E%3Ccircle%20cx='9'%20cy='8'%20r='4'/%3E%3Cpath%20d='M17%2011h4M19%209v4'/%3E%3C/svg%3E")}
 .navbtn[data-page=supplier]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M3%206h11v10H3zM14%209h4l3%203v4h-7z'/%3E%3Ccircle%20cx='7'%20cy='18'%20r='2'/%3E%3Ccircle%20cx='17'%20cy='18'%20r='2'/%3E%3C/svg%3E")}
 .navbtn[data-page=karyawan]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Crect%20x='3'%20y='5'%20width='18'%20height='14'%20rx='2'/%3E%3Ccircle%20cx='9'%20cy='11'%20r='2.5'/%3E%3Cpath%20d='M5.5%2017a3.5%203.5%200%200%201%207%200M15%2010h3M15%2014h3'/%3E%3C/svg%3E")}
@@ -2393,6 +2401,7 @@ GROUP.pos='pos';TITLE.pos='POS Penjualan';
    '<div class="field"><label for="ppHarga">Harga (Rp) *</label><input id="ppHarga" inputmode="numeric" required placeholder="0" autocomplete="off"></div>'+
    '<div class="field"><label for="ppAkun">Akun pendapatan</label><select id="ppAkun"></select></div>'+
    '<div class="field full"><label for="ppDesk">Deskripsi (tampil di invoice)</label><input id="ppDesk" maxlength="200" placeholder="Contoh: termasuk instalasi dan training operator"></div>'+
+   '<div class="field"><label for="ppLacak">Lacak stok</label><select id="ppLacak"><option value="">Otomatis (Sparepart dilacak)</option><option value="Ya">Ya, hitung stok &amp; HPP</option><option value="Tidak">Tidak (mesin rakitan / jasa)</option></select></div>'+
    '<div class="field"><label for="ppStatus">Status</label><select id="ppStatus"><option value="Aktif">Aktif</option><option value="Nonaktif">Nonaktif</option></select></div>'+
   '</div><div class="actions"><button class="btn secondary" type="button" onclick="posResetPaket()">Kosongkan</button><button class="btn primary" type="submit">Simpan Produk</button></div></form></div>'+
  '<div class="panel"><div class="tablewrap"><table class="pos-tbl"><thead><tr><th>Kode</th><th>Nama produk</th><th>Kategori</th><th class="num">Harga</th><th>Akun</th><th>Status</th><th class="pos-edit">Aksi</th></tr></thead><tbody id="ppBody"></tbody></table></div></div>'+
@@ -2406,6 +2415,12 @@ GROUP.pos='pos';TITLE.pos='POS Penjualan';
   '<div class="field"><label for="paKas">Akun kas/bank bawaan</label><select id="paKas"></select></div>'+
   '<div class="field full"><label for="paRek">Daftar rekening bank</label><textarea id="paRek" rows="4" maxlength="800" placeholder="100 | BCA | 1234567890 | PT Gaganatama Mitra Sejahtera&#10;100 | Mandiri | 9876543210 | PT Gaganatama Mitra Sejahtera"></textarea><div class="muted">Satu baris = satu rekening: <b>Kode akun | Bank | No. rekening | Atas nama</b>. Kode akun harus akun Aset di Kode Akun. Rekening ini muncul sebagai pilihan di form DP, pelunasan, dan refund, serta dicetak di invoice bila &ldquo;Informasi pembayaran&rdquo; dikosongkan.</div></div>'+
   '<div class="field"><label for="paRef">Akun refund (opsional)</label><select id="paRef"></select><div class="muted">Kosong = refund mengurangi akun pendapatan produk. Isi bila ingin akun khusus, mis. Refund Pelanggan.</div></div>'+
+ '</div>'+
+ '<h3>Persediaan sparepart</h3>'+
+ '<div class="grid">'+
+  '<div class="field"><label for="paPers">Akun persediaan</label><select id="paPers"></select><div class="muted">Bawaan 140 Persediaan Sparepart (dibuat otomatis saat stok pertama dicatat).</div></div>'+
+  '<div class="field"><label for="paHppPakai">Akun HPP pemakaian (rakitan)</label><select id="paHppPakai"></select></div>'+
+  '<div class="field"><label for="paHppJual">Akun HPP sparepart terjual</label><select id="paHppJual"></select></div>'+
  '</div>'+
  '<h3>Invoice</h3>'+
  '<div class="grid">'+
@@ -2608,7 +2623,7 @@ function renderKatalog(){
   if(P.kat&&kats.indexOf(P.kat)<0)P.kat='';
   $('ksKat').innerHTML=['<button type="button" class="chip'+(P.kat?'':' on')+'" data-k="">Semua</button>'].concat(kats.map(k=>'<button type="button" class="chip'+(P.kat===k?' on':'')+'" data-k="'+esc(k)+'">'+esc(k)+'</button>')).join('');
   const f=list.filter(p=>(!P.kat||p.kategori===P.kat)&&(!q||(p.nama+' '+p.kategori+' '+p.kode+' '+(p.deskripsi||'')).toLowerCase().indexOf(q)>=0));
-  $('ksGrid').innerHTML=f.length?f.map(p=>'<button type="button" class="ks-card" data-kode="'+esc(p.kode)+'"><span class="nm">'+esc(p.nama)+'</span><span class="kt">'+esc(p.kategori||'')+'</span><span class="hg">'+rp(p.harga)+(p.satuan?' <small>/ '+esc(p.satuan)+'</small>':'')+'</span></button>').join('')
+  $('ksGrid').innerHTML=f.length?f.map(p=>'<button type="button" class="ks-card" data-kode="'+esc(p.kode)+'"><span class="nm">'+esc(p.nama)+'</span><span class="kt">'+esc(p.kategori||'')+'</span><span class="hg">'+rp(p.harga)+(p.satuan?' <small>/ '+esc(p.satuan)+'</small>':'')+'</span>'+(p.lacak?'<span class="stk'+(p.stok>0?'':' habis')+'">Stok '+String(p.stok||0).replace('.',',')+'</span>':'')+'</button>').join('')
     :'<div class="muted ks-kosong">'+(list.length?'Tidak ada produk yang cocok.':'Belum ada produk. Tambahkan di Penjualan &gt; Pengaturan &gt; Produk, atau pakai item manual.')+'</div>';
 }
 $('ksQ').addEventListener('input',renderKatalog);
@@ -2775,7 +2790,7 @@ function renderPaket(){
   $('ppAkun').innerHTML=selOpts(d.akunPendapatan,x=>x.k,akunOpt,'-- Ikuti akun bawaan --',$('ppAkun').value);
   const nm={};d.akunPendapatan.forEach(a=>nm[a.k]=a.n);
   $('ppBody').innerHTML=d.paket.length?d.paket.map((p,i)=>
-    '<tr><td data-label="Kode">'+esc(p.kode)+'</td><td data-label="Nama produk"><b>'+esc(p.nama)+'</b>'+(p.deskripsi?'<div class="muted">'+esc(p.deskripsi)+'</div>':'')+'</td><td data-label="Kategori">'+esc(p.kategori||'-')+'</td>'+
+    '<tr><td data-label="Kode">'+esc(p.kode)+'</td><td data-label="Nama produk"><b>'+esc(p.nama)+'</b>'+(p.lacak?' <span class="pill" style="font-size:11px">Stok '+String(p.stok||0).replace('.',',')+'</span>':'')+(p.deskripsi?'<div class="muted">'+esc(p.deskripsi)+'</div>':'')+'</td><td data-label="Kategori">'+esc(p.kategori||'-')+'</td>'+
     '<td class="num" data-label="Harga">'+rp(p.harga)+(p.satuan?' / '+esc(p.satuan):'')+'</td><td data-label="Akun">'+(p.akun?esc(p.akun+' \u2014 '+(nm[p.akun]||'')):'<span class="muted">bawaan</span>')+'</td>'+
     '<td data-label="Status"><span class="pill'+(p.status==='Aktif'?'':' off')+'">'+esc(p.status)+'</span></td><td class="act pos-edit" style="white-space:nowrap"><button class="btn sm secondary" type="button" onclick="posEditPaket('+i+')">Edit</button> <button class="btn sm danger" type="button" onclick="posHapusPaket('+i+')">Hapus</button></td></tr>').join('')
     :'<tr><td class="empty" colspan="7">Belum ada produk. Tambahkan produk di atas, atau ketik manual saat membuat invoice.</td></tr>';
@@ -2788,12 +2803,12 @@ window.posHapusPaket=function(i){
 window.posEditPaket=function(i){
   const p=P.data.paket[i];if(!p)return;
   $('ppKode').value=p.kode;$('ppNama').value=p.nama;$('ppKat').value=p.kategori;$('ppSatuan').value=p.satuan;setNum($('ppHarga'),p.harga);
-  $('ppAkun').value=p.akun;$('ppDesk').value=p.deskripsi;$('ppStatus').value=p.status;
+  $('ppAkun').value=p.akun;$('ppDesk').value=p.deskripsi;$('ppStatus').value=p.status;$('ppLacak').value=p.lacak===undefined?'':(p.lacak?'Ya':'Tidak');
   $('ppJudul').textContent='Edit produk '+p.kode;window.scrollTo(0,0);
 };
 window.posSavePaket=function(ev){
   ev.preventDefault();
-  const d={kode:$('ppKode').value,nama:$('ppNama').value,kategori:$('ppKat').value,satuan:$('ppSatuan').value,harga:num($('ppHarga').value),akun:$('ppAkun').value,deskripsi:$('ppDesk').value,status:$('ppStatus').value};
+  const d={kode:$('ppKode').value,nama:$('ppNama').value,kategori:$('ppKat').value,satuan:$('ppSatuan').value,harga:num($('ppHarga').value),akun:$('ppAkun').value,deskripsi:$('ppDesk').value,lacak:$('ppLacak').value||((/spare|suku cadang/i.test($('ppKat').value))?'Ya':'Tidak'),status:$('ppStatus').value};
   rpc('posSimpanPaket',[d],r=>{notice(r.message);window.posResetPaket();muat(renderPaket);});
 };
 
@@ -2803,6 +2818,10 @@ function isiAtur(){
   $('paPend').innerHTML=selOpts(d.akunPendapatan,x=>x.k,akunOpt,'-- Pilih akun pendapatan --',s.Akun_Pendapatan||d.tebakPendapatan);
   $('paKas').innerHTML=selOpts(d.akunKas,x=>x.k,kasOpt,'-- Pilih rekening bank / kas --',s.Akun_Kas||d.tebakKas);
   $('paRef').innerHTML=selOpts(d.akunRefund,x=>x.k,akunOpt,'-- Kurangi akun pendapatan produk --',s.Akun_Refund);
+  const pers=d.akunKas.some(x=>x.k===(s.Akun_Persediaan||'140'))?d.akunKas:d.akunKas.concat([{k:s.Akun_Persediaan||'140',n:'Persediaan Sparepart (dibuat otomatis)'}]);
+  $('paPers').innerHTML=selOpts(pers,x=>x.k,akunOpt,null,s.Akun_Persediaan||'140');
+  $('paHppPakai').innerHTML=selOpts(d.akunBeban||[],x=>x.k,akunOpt,null,s.Akun_HPP_Pakai||'703');
+  $('paHppJual').innerHTML=selOpts(d.akunBeban||[],x=>x.k,akunOpt,null,s.Akun_HPP_Jual||'703');
   $('paPrefix').value=s.Prefix_Invoice;$('paLabel').value=s.Label_DP;$('paBhs').value=s.Bahasa;
   $('paRek').value=s.Rekening||'';$('paTtd').value=s.Penandatangan;$('paInfo').value=s.Info_Pembayaran;$('paPutupID').value=s.Penutup_ID;$('paPutupEN').value=s.Penutup_EN;
   $('paSyID').value=s.Syarat_ID;$('paSyEN').value=s.Syarat_EN;$('paPesID').value=s.Peserta_ID;$('paPesEN').value=s.Peserta_EN;$('paUrl').value=s.Url_Aplikasi||'';$('paTamu').value=s.Url_Tamu||'';
@@ -2814,7 +2833,8 @@ window.posBawaanPes=function(b,id){if(P.data.peran!=='Operator')return;$(id).val
 window.posSaveAtur=function(ev){
   ev.preventDefault();
   const d={Akun_Pendapatan:$('paPend').value,Akun_Kas:$('paKas').value,Akun_Refund:$('paRef').value,Prefix_Invoice:$('paPrefix').value,Label_DP:$('paLabel').value,Bahasa:$('paBhs').value,
-   Penandatangan:$('paTtd').value,Info_Pembayaran:$('paInfo').value,Penutup_ID:$('paPutupID').value,Penutup_EN:$('paPutupEN').value,Rekening:$('paRek').value,Syarat_ID:$('paSyID').value,Syarat_EN:$('paSyEN').value,Peserta_ID:$('paPesID').value,Peserta_EN:$('paPesEN').value,Url_Aplikasi:$('paUrl').value,Url_Tamu:$('paTamu').value};
+   Penandatangan:$('paTtd').value,Info_Pembayaran:$('paInfo').value,Penutup_ID:$('paPutupID').value,Penutup_EN:$('paPutupEN').value,Rekening:$('paRek').value,Syarat_ID:$('paSyID').value,Syarat_EN:$('paSyEN').value,Peserta_ID:$('paPesID').value,Peserta_EN:$('paPesEN').value,Url_Aplikasi:$('paUrl').value,Url_Tamu:$('paTamu').value,
+   Akun_Persediaan:$('paPers').value,Akun_HPP_Pakai:$('paHppPakai').value,Akun_HPP_Jual:$('paHppJual').value};
   rpc('posSimpanPengaturan',[d],r=>{notice(r.message);muat(isiAtur);});
 };
 
@@ -3565,6 +3585,8 @@ window.dmData=S;
 .ks-card .kt{font-size:12px;color:var(--muted)}
 .ks-card .hg{margin-top:auto;font-weight:700;color:#3f4247}
 .ks-card .hg small{font-weight:500;color:var(--muted)}
+.ks-card .stk{font-size:11.5px;font-weight:700;color:#15803d}
+.ks-card .stk.habis{color:#b91c1c}
 .ks-kosong{padding:16px 4px}
 .ks-kanan{position:sticky;top:12px}
 .ks-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -3663,6 +3685,163 @@ window.dmData=S;
   body.hp-printing .hp-paper{width:100mm;padding:6mm 5.5mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 </style>
+<style id="stkCss">
+.stk-page .stk-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.stk-page .stk-tabs button{border:1px solid #d8ceb0;background:#fff;color:#45484d;border-radius:20px;padding:8px 16px;font-size:14px;font-weight:700;cursor:pointer;min-height:40px}
+.stk-page .stk-tabs button.on{background:var(--lagoon);border-color:var(--lagoon);color:#fff}
+.stk-page .g4{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.stk-page .stk-rows{border:1px solid var(--line);border-radius:12px;background:#fffdf7;margin:12px 0}
+.stk-page .stk-row{display:grid;grid-template-columns:minmax(0,1fr) 110px 150px 150px 36px;gap:8px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line)}
+.stk-page .stk-row:last-child{border-bottom:0}
+.stk-page .stk-row.pk{grid-template-columns:minmax(0,1fr) 110px 170px 36px}
+.stk-page .stk-row .inf{font-size:12px;color:var(--muted)}
+.stk-page .stk-row .nil{text-align:right;font-weight:700}
+.stk-page .stk-row input{text-align:right}
+.stk-page .stk-row .del{border:0;background:transparent;color:#b91c1c;font-size:20px;cursor:pointer}
+.stk-page .stk-hd{font-size:12px;font-weight:700;color:#807d72;text-transform:uppercase;letter-spacing:.4px;background:#f7f0d9;border-radius:12px 12px 0 0}
+.stk-page .stk-tot{display:flex;justify-content:space-between;align-items:center;background:#3f4247;color:#fff;border-radius:12px;padding:12px 16px;margin:8px 0}
+.stk-page .stk-tot b{font-size:20px}
+.stk-page .ok{color:#15803d;font-weight:700}.stk-page .bad{color:#b91c1c;font-weight:700}
+.stk-page td .sub{color:var(--muted);font-size:12.5px}
+.stk-page tr.void td{opacity:.5;text-decoration:line-through}
+body.r-pemilik .stk-edit{display:none!important}
+@media(max-width:760px){.stk-page .stk-row,.stk-page .stk-row.pk{grid-template-columns:1fr 1fr;}.stk-page .stk-row>*:first-child{grid-column:1/-1}.stk-page .stk-hd{display:none}}
+</style>
+<script>
+(function(){
+if(typeof $==='undefined'||typeof rpc!=='function')return;
+const K={d:null,tab:'ringkas'};
+const Rp=n=>'Rp '+nf.format(Math.round(Number(n)||0));
+const Q=n=>String(Math.round((Number(n)||0)*100)/100).replace('.',',');
+const angka=v=>Number(String(v||'').replace(/\./g,'').replace(',','.'))||0;
+const ribu=el=>{const n=Math.round(angka(el.value));el.value=n?nf.format(n):'';};
+const JN={MASUK:'Pembelian',AWAL:'Stok awal / koreksi',PAKAI:'Pemakaian',JUAL:'Terjual (invoice)'};
+function opsiProduk(sel){return '<option value="">-- Pilih sparepart --</option>'+(K.d.produk||[]).filter(p=>p.status!=='Tidak dilacak').map(p=>'<option value="'+esc(p.kode)+'"'+(p.kode===sel?' selected':'')+'>'+esc(p.nama)+' (stok '+Q(p.qty)+(p.satuan?' '+esc(p.satuan):'')+')</option>').join('');}
+function prod(k){return (K.d.produk||[]).find(p=>p.kode===k);}
+function opsi(list,sel,first){return (first?'<option value="">'+esc(first)+'</option>':'')+list.map(x=>'<option value="'+esc(x.k)+'"'+(x.k===sel?' selected':'')+'>'+esc(x.k+' — '+x.n)+'</option>').join('');}
+function opr(id){const o=K.d.operator||[];return '<select id="'+id+'">'+(o.length===1?'':'<option value="">-- OPR --</option>')+o.map(x=>'<option value="'+esc(x.kode)+'">'+esc(x.kode+(x.nama?' — '+x.nama:''))+'</option>').join('')+'</select>';}
+function muat(cb){rpc('stokData',[],r=>{K.d=r;cb&&cb();});}
+window.stkLoad=function(pg){muat(()=>{if(pg==='pemakaian')pakai();else stok();});};
+
+/* ================= PEMAKAIAN ================= */
+function pakai(){
+  const d=K.d,sec=$('page-pemakaian');
+  sec.innerHTML='<h1 class="heading">Pemakaian Sparepart</h1><p class="subtitle">Sparepart dari stok yang dipakai untuk merakit mesin. Jurnal otomatis: Debit '+esc(d.akun.pakai+' '+d.akunNama.pakai)+' / Kredit '+esc(d.akun.pers+' '+(d.akunNama.pers||'Persediaan Sparepart'))+', senilai harga rata-rata.</p>'+
+  '<div class="panel stk-edit"><form id="pkForm"><div class="g4">'+
+   '<div class="field"><label for="pkTgl">Tanggal</label><input type="date" id="pkTgl" value="'+esc(d.hariIni)+'"></div>'+
+   '<div class="field"><label for="pkOpr">OPR</label>'+opr('pkOpr')+'</div>'+
+   '<div class="field"><label for="pkUnit">Unit mesin (rakitan) *</label><input id="pkUnit" list="pkUnitL" maxlength="120" autocomplete="off" placeholder="Contoh: MK-8 #01 H. Mail"><datalist id="pkUnitL">'+d.units.map(u=>'<option value="'+esc(u.unit)+'">').join('')+'</datalist></div>'+
+   '<div class="field"><label for="pkTek">Teknisi</label><input id="pkTek" list="pkTekL" maxlength="120" autocomplete="off"><datalist id="pkTekL">'+d.karyawan.map(k=>'<option value="'+esc(k)+'">').join('')+'</datalist></div>'+
+  '</div>'+
+  '<div class="stk-rows" id="pkRows"><div class="stk-row pk stk-hd"><span>Sparepart</span><span>Jumlah</span><span style="text-align:right">Nilai (harga rata-rata)</span><span></span></div></div>'+
+  '<button type="button" class="btn secondary sm" id="pkAdd">+ Tambah sparepart</button>'+
+  '<div class="stk-tot"><span>Total HPP pemakaian</span><b id="pkTot">Rp 0</b></div>'+
+  '<div class="field"><label for="pkKet">Keterangan (opsional)</label><input id="pkKet" maxlength="300"></div>'+
+  '<div class="actions"><button class="btn secondary" type="button" id="pkReset">Kosongkan</button><button class="btn primary" type="submit" id="pkSave">Simpan Pemakaian</button></div>'+
+  (d.produk.length?'':'<p class="muted">Belum ada sparepart. Tambahkan produk berkategori Sparepart di Penjualan &gt; Pengaturan &gt; Produk, lalu catat stok masuk.</p>')+
+  '</form></div>'+
+  '<div class="panel"><h3 style="margin:0 0 10px">Biaya sparepart per unit mesin</h3><div class="tablewrap"><table class="pos-tbl"><thead><tr><th>Unit mesin</th><th class="num">Total HPP sparepart</th></tr></thead><tbody>'+
+   (d.units.length?d.units.map(u=>'<tr><td><a href="#" data-unit="'+esc(u.unit)+'">'+esc(u.unit)+'</a></td><td class="num">'+Rp(u.nilai)+'</td></tr>').join(''):'<tr><td class="empty" colspan="2">Belum ada pemakaian.</td></tr>')+'</tbody></table></div></div>'+
+  '<div class="panel"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><h3 style="margin:0;flex:1">Riwayat pemakaian</h3><input id="pkCari" placeholder="Cari unit mesin..." style="max-width:260px"></div>'+
+   '<div class="tablewrap"><table class="pos-tbl"><thead><tr><th>No.</th><th>Tanggal</th><th>Unit mesin</th><th>Sparepart</th><th class="num">Nilai</th><th class="stk-edit">Aksi</th></tr></thead><tbody id="pkList"></tbody></table></div></div>';
+  const tambah=()=>{$('pkRows').insertAdjacentHTML('beforeend','<div class="stk-row pk"><select class="r-kode">'+opsiProduk('')+'</select><input class="r-qty" inputmode="decimal" value="1"><div><div class="nil r-nil">Rp 0</div><div class="inf r-inf" style="text-align:right"></div></div><button type="button" class="del" title="Hapus">&times;</button></div>');hitung();};
+  const hitung=()=>{let t=0;sec.querySelectorAll('#pkRows .stk-row:not(.stk-hd)').forEach(r=>{const p=prod(r.querySelector('.r-kode').value),q=angka(r.querySelector('.r-qty').value);const v=p&&q>0?Math.round(p.rata*q):0;t+=v;r.querySelector('.r-nil').textContent=Rp(v);r.querySelector('.r-inf').textContent=p?('stok '+Q(p.qty)+' · rata '+Rp(p.rata)):'';r.querySelector('.r-inf').className='inf r-inf'+(p&&q>p.qty?' bad':'');});$('pkTot').textContent=Rp(t);};
+  $('pkAdd').onclick=tambah;tambah();
+  $('pkRows').addEventListener('input',hitung);$('pkRows').addEventListener('change',hitung);
+  $('pkRows').addEventListener('click',ev=>{const b=ev.target.closest('.del');if(b){b.closest('.stk-row').remove();hitung();}});
+  $('pkReset').onclick=()=>window.stkLoad('pemakaian');
+  $('pkForm').onsubmit=ev=>{ev.preventDefault();
+    const items=[].slice.call(sec.querySelectorAll('#pkRows .stk-row:not(.stk-hd)')).map(r=>({kode:r.querySelector('.r-kode').value,qty:angka(r.querySelector('.r-qty').value)})).filter(x=>x.kode);
+    const b=$('pkSave');b.disabled=true;
+    rpc('stokPakai',[{tanggal:$('pkTgl').value,opr:$('pkOpr').value,unit:$('pkUnit').value,teknisi:$('pkTek').value,keterangan:$('pkKet').value,items:items}],r=>{notice(r.message);window.stkLoad('pemakaian');},()=>{b.disabled=false;});
+  };
+  sec.querySelector('tbody').addEventListener('click',ev=>{const a=ev.target.closest('[data-unit]');if(!a)return;ev.preventDefault();$('pkCari').value=a.dataset.unit;riwayatPakai();});
+  $('pkCari').addEventListener('input',()=>{clearTimeout(K.t);K.t=setTimeout(riwayatPakai,300);});
+  riwayatPakai();
+}
+function riwayatPakai(){
+  rpc('stokRiwayat',[{jenis:'PAKAI',unit:$('pkCari')?$('pkCari').value:''}],rows=>{
+    $('pkList').innerHTML=rows.length?rows.map(e=>'<tr class="'+(e.status==='Batal'?'void':'')+'"><td>'+esc(e.ref)+'</td><td>'+esc(e.tgl)+'</td><td><b>'+esc(e.unit)+'</b>'+(e.pihak?'<div class="sub">Teknisi: '+esc(e.pihak)+'</div>':'')+'</td>'+
+      '<td>'+e.items.map(i=>esc(i.nama)+' × '+Q(i.qty)).join('<br>')+'</td><td class="num">'+Rp(e.nilai)+'</td><td class="stk-edit">'+(e.status==='Batal'?'<span class="muted">Batal</span>':'<button class="btn sm danger" type="button" data-batal="'+esc(e.ref)+'">Batalkan</button>')+'</td></tr>').join('')
+      :'<tr><td class="empty" colspan="6">Belum ada pemakaian.</td></tr>';
+  });
+}
+
+/* ================= STOK ================= */
+function stok(){
+  const d=K.d,sec=$('page-stok'),selisih=d.totalNilai-d.saldoAkun;
+  sec.innerHTML='<h1 class="heading">Stok Sparepart</h1><p class="subtitle">Persediaan di akun '+esc(d.akun.pers+' '+(d.akunNama.pers||'Persediaan Sparepart'))+'. Berkurang saat dipakai (Pemakaian) atau terjual (invoice POS).</p>'+
+  '<div class="stk-tabs"><button type="button" data-t="ringkas">Ringkasan stok</button><button type="button" data-t="masuk" class="stk-edit">Stok masuk</button><button type="button" data-t="kartu">Kartu stok</button><button type="button" data-t="riwayat">Riwayat</button></div>'+
+  '<div id="stT-ringkas"><div class="cards"><div class="card"><div class="label">Nilai persediaan (stok)</div><div class="value">'+Rp(d.totalNilai)+'</div></div>'+
+   '<div class="card"><div class="label">Saldo akun '+esc(d.akun.pers)+' (buku)</div><div class="value">'+Rp(d.saldoAkun)+'</div></div>'+
+   '<div class="card"><div class="label">Kecocokan</div><div class="value '+(Math.abs(selisih)<1?'ok':'bad')+'">'+(Math.abs(selisih)<1?'Cocok':'Selisih '+Rp(selisih))+'</div></div></div>'+
+   '<div class="panel"><div class="tablewrap"><table class="pos-tbl"><thead><tr><th>Kode</th><th>Sparepart</th><th class="num">Sisa stok</th><th class="num">Harga rata-rata</th><th class="num">Nilai stok</th><th class="num">Harga jual</th></tr></thead><tbody>'+
+   (d.produk.length?d.produk.map(p=>'<tr><td>'+esc(p.kode)+'</td><td><b>'+esc(p.nama)+'</b><div class="sub">'+esc(p.kategori||p.status)+'</div></td><td class="num'+(p.qty>0?'':' bad')+'">'+Q(p.qty)+(p.satuan?' '+esc(p.satuan):'')+'</td><td class="num">'+Rp(p.rata)+'</td><td class="num">'+Rp(p.nilai)+'</td><td class="num">'+Rp(p.hargaJual)+'</td></tr>').join('')
+    :'<tr><td class="empty" colspan="6">Belum ada sparepart yang dilacak. Tambahkan produk berkategori Sparepart di Penjualan &gt; Pengaturan &gt; Produk.</td></tr>')+
+   '</tbody></table></div>'+(Math.abs(selisih)>=1?'<p class="muted">Selisih biasanya karena ada jurnal manual ke akun '+esc(d.akun.pers)+' lewat Input Jurnal. Catat perubahan persediaan lewat halaman ini agar stok dan buku tetap cocok.</p>':'')+'</div></div>'+
+  '<div id="stT-masuk" class="stk-edit" style="display:none"><div class="panel"><form id="smForm"><div class="g4">'+
+   '<div class="field"><label for="smJenis">Jenis</label><select id="smJenis"><option value="MASUK">Pembelian (bayar kas / hutang)</option><option value="AWAL">Stok awal / koreksi</option></select></div>'+
+   '<div class="field"><label for="smTgl">Tanggal</label><input type="date" id="smTgl" value="'+esc(d.hariIni)+'"></div>'+
+   '<div class="field"><label for="smOpr">OPR</label>'+opr('smOpr')+'</div>'+
+   '<div class="field"><label for="smPihak" id="smPihakL">Supplier</label><input id="smPihak" list="smPihakList" maxlength="120" autocomplete="off"><datalist id="smPihakList">'+d.supplier.map(x=>'<option value="'+esc(x)+'">').join('')+'</datalist></div>'+
+   '<div class="field"><label for="smLawan" id="smLawanL">Dibayar dari</label><select id="smLawan"></select><div class="muted" id="smLawanH"></div></div>'+
+  '</div>'+
+  '<div class="stk-rows" id="smRows"><div class="stk-row stk-hd"><span>Sparepart</span><span>Jumlah</span><span style="text-align:right">Harga beli / satuan</span><span style="text-align:right">Subtotal</span><span></span></div></div>'+
+  '<button type="button" class="btn secondary sm" id="smAdd">+ Tambah sparepart</button>'+
+  '<div class="stk-tot"><span>Total masuk persediaan</span><b id="smTot">Rp 0</b></div>'+
+  '<div class="field"><label for="smKet">Keterangan (opsional)</label><input id="smKet" maxlength="300" placeholder="Contoh: no. nota supplier"></div>'+
+  '<div class="actions"><button class="btn primary" type="submit" id="smSave">Simpan Stok Masuk</button></div></form></div></div>'+
+  '<div id="stT-kartu" style="display:none"><div class="panel"><div class="field" style="max-width:420px"><label for="skKode">Sparepart</label><select id="skKode">'+opsiProduk('')+'</select></div>'+
+   '<div class="tablewrap"><table class="pos-tbl"><thead><tr><th>Tanggal</th><th>Jenis</th><th>No.</th><th>Keterangan</th><th class="num">Masuk</th><th class="num">Keluar</th><th class="num">Sisa</th><th class="num">Nilai sisa</th></tr></thead><tbody id="skBody"><tr><td class="empty" colspan="8">Pilih sparepart.</td></tr></tbody></table></div></div></div>'+
+  '<div id="stT-riwayat" style="display:none"><div class="panel"><div class="field" style="max-width:260px"><label for="srJenis">Jenis</label><select id="srJenis"><option value="">Semua</option><option value="MASUK">Pembelian</option><option value="AWAL">Stok awal / koreksi</option><option value="PAKAI">Pemakaian</option><option value="JUAL">Terjual (invoice)</option></select></div>'+
+   '<div class="tablewrap"><table class="pos-tbl"><thead><tr><th>No.</th><th>Tanggal</th><th>Jenis</th><th>Keterangan</th><th>Sparepart</th><th class="num">Nilai</th><th class="stk-edit">Aksi</th></tr></thead><tbody id="srBody"></tbody></table></div></div></div>';
+  sec.querySelector('.stk-tabs').addEventListener('click',ev=>{const b=ev.target.closest('[data-t]');if(b)tab(b.dataset.t);});
+  /* stok masuk */
+  const lawan=()=>{const aw=$('smJenis').value==='AWAL';
+    $('smLawanL').textContent=aw?'Akun lawan':'Dibayar dari';
+    $('smLawan').innerHTML=aw?opsi(d.akunKoreksi,d.akun.pakai):opsi(d.akunBayar,'100');
+    $('smLawanH').textContent=aw?'Stok yang sudah ada di gudang tetapi dulu langsung dicatat sebagai biaya: pakai akun '+d.akun.pakai+' agar biaya itu dibalik menjadi persediaan.':'Kas/bank, atau akun hutang bila belum dibayar.';
+    $('smPihakL').textContent=aw?'Keterangan sumber':'Supplier';};
+  $('smJenis').onchange=lawan;lawan();
+  const tambah=()=>{$('smRows').insertAdjacentHTML('beforeend','<div class="stk-row"><select class="r-kode">'+opsiProduk('')+'</select><input class="r-qty" inputmode="decimal" value="1"><input class="r-hrg" inputmode="numeric" placeholder="0"><div class="nil r-sub">Rp 0</div><button type="button" class="del" title="Hapus">&times;</button></div>');};
+  const hitung=()=>{let t=0;sec.querySelectorAll('#smRows .stk-row:not(.stk-hd)').forEach(r=>{const v=Math.round(angka(r.querySelector('.r-qty').value)*angka(r.querySelector('.r-hrg').value));t+=v;r.querySelector('.r-sub').textContent=Rp(v);});$('smTot').textContent=Rp(t);};
+  $('smAdd').onclick=tambah;tambah();
+  $('smRows').addEventListener('input',ev=>{if(ev.target.classList.contains('r-hrg'))ribu(ev.target);hitung();});
+  $('smRows').addEventListener('change',ev=>{if(ev.target.classList.contains('r-kode')){const p=prod(ev.target.value),h=ev.target.closest('.stk-row').querySelector('.r-hrg');if(p&&!h.value&&p.rata)h.value=nf.format(p.rata);hitung();}});
+  $('smRows').addEventListener('click',ev=>{const b=ev.target.closest('.del');if(b){b.closest('.stk-row').remove();hitung();}});
+  $('smForm').onsubmit=ev=>{ev.preventDefault();
+    const items=[].slice.call(sec.querySelectorAll('#smRows .stk-row:not(.stk-hd)')).map(r=>({kode:r.querySelector('.r-kode').value,qty:angka(r.querySelector('.r-qty').value),harga:angka(r.querySelector('.r-hrg').value)})).filter(x=>x.kode);
+    const b=$('smSave');b.disabled=true;
+    rpc('stokMasuk',[{jenis:$('smJenis').value,tanggal:$('smTgl').value,opr:$('smOpr').value,pihak:$('smPihak').value,akunLawan:$('smLawan').value,keterangan:$('smKet').value,items:items}],r=>{notice(r.message);K.tab='ringkas';window.stkLoad('stok');},()=>{b.disabled=false;});
+  };
+  /* kartu */
+  $('skKode').onchange=()=>{const k=$('skKode').value;if(!k)return;rpc('stokKartu',[k],rows=>{
+    $('skBody').innerHTML=rows.length?rows.map(r=>'<tr><td>'+esc(r.tgl)+'</td><td>'+esc(JN[r.jenis]||r.jenis)+'</td><td>'+esc(r.ref)+'</td><td>'+esc(r.ket||'')+'</td><td class="num">'+(r.masuk?Q(r.masuk):'')+'</td><td class="num">'+(r.keluar?Q(r.keluar):'')+'</td><td class="num"><b>'+Q(r.qty)+'</b></td><td class="num">'+Rp(r.saldo)+'</td></tr>').join(''):'<tr><td class="empty" colspan="8">Belum ada mutasi.</td></tr>';});};
+  $('srJenis').onchange=riwayat;
+  tab(K.tab);
+}
+function riwayat(){
+  rpc('stokRiwayat',[{jenis:$('srJenis').value}],rows=>{
+    $('srBody').innerHTML=rows.length?rows.map(e=>'<tr class="'+(e.status==='Batal'?'void':'')+'"><td>'+esc(e.ref)+'</td><td>'+esc(e.tgl)+'</td><td>'+esc(JN[e.jenis]||e.jenis)+'</td><td>'+esc(e.unit||e.pihak||e.ket||'')+'</td>'+
+      '<td>'+e.items.map(i=>esc(i.nama)+' × '+Q(i.qty)).join('<br>')+'</td><td class="num">'+Rp(e.nilai)+'</td><td class="stk-edit">'+(e.status==='Batal'?'<span class="muted">Batal</span>':(e.jenis==='JUAL'?'<span class="muted">Ikut invoice</span>':'<button class="btn sm danger" type="button" data-batal="'+esc(e.ref)+'">Batalkan</button>'))+'</td></tr>').join('')
+      :'<tr><td class="empty" colspan="7">Belum ada transaksi.</td></tr>';
+  });
+}
+function tab(t){
+  K.tab=t;
+  document.querySelectorAll('#page-stok .stk-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  ['ringkas','masuk','kartu','riwayat'].forEach(x=>{const e=$('stT-'+x);if(e)e.style.display=x===t?'':'none';});
+  if(t==='riwayat')riwayat();
+}
+/* tombol Batalkan (pemakaian & riwayat stok): klik dua kali untuk memastikan */
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('.stk-page [data-batal]');if(!b)return;
+  if(!b.dataset.yakin){b.dataset.yakin='1';b.textContent='Yakin batalkan?';setTimeout(()=>{if(b.isConnected){delete b.dataset.yakin;b.textContent='Batalkan';}},4000);return;}
+  b.disabled=true;
+  rpc('stokBatal',[b.dataset.batal],r=>{notice(r.message);window.stkLoad(b.closest('#page-pemakaian')?'pemakaian':'stok');},()=>{b.disabled=false;});
+});
+})();
+</script>
 </body>
 </html>
  
