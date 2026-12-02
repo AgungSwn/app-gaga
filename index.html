@@ -2402,11 +2402,11 @@ GROUP.pos='pos';TITLE.pos='POS Penjualan';
   '<div class="field full"><label for="paSyID">Syarat &amp; Ketentuan (Indonesia)</label><textarea id="paSyID" rows="12" style="min-height:220px"></textarea><div><button type="button" class="btn secondary sm" onclick="posBawaan(\'ID\')">Kembalikan teks bawaan</button></div></div>'+
   '<div class="field full"><label for="paSyEN">Terms &amp; Conditions (English)</label><textarea id="paSyEN" rows="12" style="min-height:220px"></textarea><div><button type="button" class="btn secondary sm" onclick="posBawaan(\'EN\')">Kembalikan teks bawaan</button></div></div>'+
  '</div>'+
- '<h3>Persetujuan peserta (lewat QR)</h3>'+
- '<p class="muted" style="margin:0 0 8px">Tampil di halaman yang dibuka pelanggan dari QR setelah DP diterima. Satu baris = satu poin, format <b>Judul | isi</b>. Teks bawaan hanya contoh: sesuaikan dengan kebijakan Anda.</p>'+
+ '<h3>Alamat link pelanggan</h3>'+
+ '<p class="muted" style="display:none;margin:0 0 8px">Tampil di halaman yang dibuka pelanggan dari QR setelah DP diterima. Satu baris = satu poin, format <b>Judul | isi</b>. Teks bawaan hanya contoh: sesuaikan dengan kebijakan Anda.</p>'+
  '<div class="grid">'+
-  '<div class="field full"><label for="paPesID">Poin persetujuan (Indonesia)</label><textarea id="paPesID" rows="8" style="min-height:190px"></textarea><div><button type="button" class="btn secondary sm" onclick="posBawaanPes(\'PID\',\'paPesID\')">Kembalikan teks bawaan</button></div></div>'+
-  '<div class="field full"><label for="paPesEN">Agreement points (English)</label><textarea id="paPesEN" rows="8" style="min-height:190px"></textarea><div><button type="button" class="btn secondary sm" onclick="posBawaanPes(\'PEN\',\'paPesEN\')">Kembalikan teks bawaan</button></div></div>'+
+  '<div class="field full" style="display:none"><label for="paPesID">Poin persetujuan (Indonesia)</label><textarea id="paPesID" rows="8" style="min-height:190px"></textarea><div><button type="button" class="btn secondary sm" onclick="posBawaanPes(\'PID\',\'paPesID\')">Kembalikan teks bawaan</button></div></div>'+
+  '<div class="field full" style="display:none"><label for="paPesEN">Agreement points (English)</label><textarea id="paPesEN" rows="8" style="min-height:190px"></textarea><div><button type="button" class="btn secondary sm" onclick="posBawaanPes(\'PEN\',\'paPesEN\')">Kembalikan teks bawaan</button></div></div>'+
   '<div class="field full"><label for="paTamu">Alamat halaman link (berlogo)</label><input id="paTamu" maxlength="300" placeholder="https://agungswn.github.io/app-gaga/"><div class="muted">Alamat halaman pembuka di GitHub Pages. Bila diisi, link dan QR memakai alamat ini sehingga pratinjau di WhatsApp tampil dengan logo dan judul. Kosongkan untuk memakai alamat web app langsung (tanpa logo).</div></div>'+
   '<div class="field full"><label for="paUrl">Alamat web app untuk QR (opsional)</label><input id="paUrl" maxlength="300" placeholder="https://script.google.com/macros/s/.../exec"><div class="muted">Kosongkan agar alamat terdeteksi otomatis. Isi hanya bila QR tidak muncul atau alamatnya salah.</div></div>'+
  '</div>'+
@@ -2873,6 +2873,7 @@ window.posSalinBooking=function(){
   try{navigator.clipboard.writeText(u).then(()=>notice('Link booking disalin.'),()=>notice('Gagal menyalin, salin manual.'));}catch(e){notice('Gagal menyalin, salin manual.');}
 };
 function panelPeserta(d,can){
+  return ''; /* form persetujuan peserta dinonaktifkan */
   let h='<h3 style="margin:18px 0 6px">Form data peserta (QR)</h3>';
   if(d.linkForm){
     h+='<p class="muted" style="margin:0">Pelanggan membuka link/QR ini, membaca persetujuan (5 poin), mencentang setuju, lalu mengisi data diri.</p><div class="pos-qrlink">'+esc(d.linkForm)+'</div>'+
