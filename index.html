@@ -2620,11 +2620,12 @@ P.kat='';
 function renderKatalog(){
   const list=paketAktif(),q=($('ksQ').value||'').trim().toLowerCase();
   const kats=[...new Set(list.map(p=>p.kategori).filter(Boolean))];
+  if(!kats.some(k=>/spare|suku cadang/i.test(k)))kats.push('Sparepart');
   if(P.kat&&kats.indexOf(P.kat)<0)P.kat='';
   $('ksKat').innerHTML=['<button type="button" class="chip'+(P.kat?'':' on')+'" data-k="">Semua</button>'].concat(kats.map(k=>'<button type="button" class="chip'+(P.kat===k?' on':'')+'" data-k="'+esc(k)+'">'+esc(k)+'</button>')).join('');
   const f=list.filter(p=>(!P.kat||p.kategori===P.kat)&&(!q||(p.nama+' '+p.kategori+' '+p.kode+' '+(p.deskripsi||'')).toLowerCase().indexOf(q)>=0));
   $('ksGrid').innerHTML=f.length?f.map(p=>'<button type="button" class="ks-card" data-kode="'+esc(p.kode)+'"><span class="nm">'+esc(p.nama)+'</span><span class="kt">'+esc(p.kategori||'')+'</span><span class="hg">'+rp(p.harga)+(p.satuan?' <small>/ '+esc(p.satuan)+'</small>':'')+'</span>'+(p.lacak?'<span class="stk'+(p.stok>0?'':' habis')+'">Stok '+String(p.stok||0).replace('.',',')+'</span>':'')+'</button>').join('')
-    :'<div class="muted ks-kosong">'+(list.length?'Tidak ada produk yang cocok.':'Belum ada produk. Tambahkan di Penjualan &gt; Pengaturan &gt; Produk, atau pakai item manual.')+'</div>';
+    :'<div class="muted ks-kosong">'+(/spare|suku cadang/i.test(P.kat)&&!q?'Belum ada produk sparepart. Tambahkan di <b>Penjualan &gt; Pengaturan &gt; Produk</b> dengan kategori <b>Sparepart</b>, lalu isi stoknya di <b>Transaksi &gt; Stok Sparepart &gt; Stok masuk</b>.':(list.length?'Tidak ada produk yang cocok.':'Belum ada produk. Tambahkan di Penjualan &gt; Pengaturan &gt; Produk, atau pakai item manual.'))+'</div>';
 }
 $('ksQ').addEventListener('input',renderKatalog);
 $('ksKat').addEventListener('click',ev=>{const b=ev.target.closest('[data-k]');if(!b)return;P.kat=b.dataset.k;renderKatalog();});
