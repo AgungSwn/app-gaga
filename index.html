@@ -3857,6 +3857,68 @@ table td.act .btn.primary{border-color:#6e7278!important;color:#3f4247!important
 table td.act,table td.dm-edit,table td.stk-edit{vertical-align:middle;white-space:nowrap}
 #akunTable td,#operatorTable td,#userTable td{vertical-align:middle}
 </style>
+<style id="kdPopCss">
+/* Daftar pilihan "KODE — Nama" versi rapi: kode dan nama berkolom */
+.kd-pop{position:fixed;z-index:9999;background:#fffdf7;border:1px solid #d8ceb0;border-radius:10px;box-shadow:0 12px 32px rgba(46,48,51,.18);max-height:320px;overflow:auto;padding:4px;min-width:220px}
+.kd-pop .kd-it{display:grid;grid-template-columns:var(--kw,48px) minmax(0,1fr);gap:10px;align-items:baseline;width:100%;text-align:left;border:0;background:transparent;padding:7px 10px;border-radius:7px;cursor:pointer;font:inherit;font-size:14px;color:#2e3033}
+.kd-pop .kd-it:hover,.kd-pop .kd-it.akt{background:#f3e7bd}
+.kd-pop .kd-it.pil{background:#3f4247;color:#fff}
+.kd-pop .kd-it.pil .k{color:#f3e7bd}
+.kd-pop .kd-it .k{font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-variant-numeric:tabular-nums;font-weight:700;color:#55595f;white-space:nowrap}
+.kd-pop .kd-it .n{min-width:0;overflow-wrap:anywhere}
+.kd-pop .kd-it.ph{grid-template-columns:1fr;color:#807d72}
+select{font-variant-numeric:tabular-nums}
+</style>
+<script>
+(function(){
+const POLA=/^\s*([A-Za-z0-9][A-Za-z0-9.\-\/]{0,11})\s+—\s+(.+)$/;
+let pop=null,aktif=null;
+function cocok(sel){
+  if(!sel||sel.multiple||sel.disabled||sel.size>1)return false;
+  const o=[].slice.call(sel.options).filter(x=>x.value!=='');
+  return o.length>0&&o.filter(x=>POLA.test(x.text)).length>=Math.max(1,Math.ceil(o.length*0.6));
+}
+function tutup(){if(pop){pop.remove();pop=null;}if(aktif){aktif.focus();aktif=null;}window.removeEventListener('scroll',geser,true);window.removeEventListener('resize',tutup);}
+function geser(ev){if(pop&&!pop.contains(ev.target))tutup();}
+function pilih(sel,i){if(sel.selectedIndex!==i){sel.selectedIndex=i;sel.dispatchEvent(new Event('input',{bubbles:true}));sel.dispatchEvent(new Event('change',{bubbles:true}));}tutup();}
+function buka(sel){
+  tutup();aktif=sel;
+  const opts=[].slice.call(sel.options);
+  let maks=0;opts.forEach(o=>{const m=POLA.exec(o.text);if(m)maks=Math.max(maks,m[1].length);});
+  pop=document.createElement('div');pop.className='kd-pop';pop.setAttribute('role','listbox');
+  pop.style.setProperty('--kw',Math.max(3,maks)*0.72+0.4+'em');
+  pop.innerHTML=opts.map((o,i)=>{const m=POLA.exec(o.text);const c=(i===sel.selectedIndex?' pil':'')+(o.disabled?'" disabled data-x="':'');
+    return m?'<button type="button" class="kd-it'+c+'" data-i="'+i+'"><span class="k">'+esc(m[1])+'</span><span class="n">'+esc(m[2])+'</span></button>'
+            :'<button type="button" class="kd-it ph'+c+'" data-i="'+i+'"><span>'+esc(o.text)+'</span></button>';}).join('');
+  document.body.appendChild(pop);
+  const r=sel.getBoundingClientRect(),h=Math.min(pop.scrollHeight,320),bawah=window.innerHeight-r.bottom;
+  pop.style.minWidth=Math.max(r.width,220)+'px';pop.style.left=Math.max(6,Math.min(r.left,window.innerWidth-pop.offsetWidth-6))+'px';
+  pop.style.top=(bawah>=h+8||bawah>r.top?r.bottom+4:r.top-h-4)+'px';
+  const ter=pop.querySelector('.pil');if(ter)ter.scrollIntoView({block:'nearest'});
+  pop.addEventListener('mousedown',ev=>ev.preventDefault());
+  pop.addEventListener('click',ev=>{const b=ev.target.closest('.kd-it');if(b&&!b.disabled)pilih(sel,Number(b.dataset.i));});
+  window.addEventListener('scroll',geser,true);window.addEventListener('resize',tutup);
+}
+const sentuh=()=>window.matchMedia&&window.matchMedia('(pointer:coarse)').matches;
+document.addEventListener('mousedown',ev=>{
+  if(pop&&!pop.contains(ev.target)&&ev.target!==aktif){tutup();}
+  const sel=ev.target.closest&&ev.target.closest('select');
+  if(!sel||ev.button!==0||sentuh()||!cocok(sel))return;
+  ev.preventDefault();
+  if(pop&&aktif===sel){tutup();return;}
+  sel.focus();buka(sel);
+},true);
+document.addEventListener('keydown',ev=>{
+  if(!pop)return;
+  const its=[].slice.call(pop.querySelectorAll('.kd-it:not([disabled])'));let i=its.findIndex(b=>b.classList.contains('akt'));
+  if(i<0)i=its.findIndex(b=>b.classList.contains('pil'));
+  if(ev.key==='Escape'){ev.preventDefault();tutup();}
+  else if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){ev.preventDefault();its.forEach(b=>b.classList.remove('akt'));i=Math.max(0,Math.min(its.length-1,i+(ev.key==='ArrowDown'?1:-1)));its[i].classList.add('akt');its[i].scrollIntoView({block:'nearest'});}
+  else if(ev.key==='Enter'){ev.preventDefault();if(i>=0)pilih(aktif,Number(its[i].dataset.i));}
+  else if(ev.key==='Tab')tutup();
+},true);
+})();
+</script>
 </body>
 </html>
  
