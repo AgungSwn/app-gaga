@@ -2371,7 +2371,7 @@ GROUP.pos='pos';TITLE.pos='POS Penjualan';
    '<div class="field"><label for="ppSatuan">Satuan</label><input id="ppSatuan" maxlength="20" list="ppSatList" placeholder="pax"><datalist id="ppSatList"><option value="pax"><option value="trip"><option value="paket"><option value="hari"><option value="dive"><option value="unit"></datalist></div>'+
    '<div class="field"><label for="ppHarga">Harga (Rp) *</label><input id="ppHarga" inputmode="numeric" required placeholder="0" autocomplete="off"></div>'+
    '<div class="field"><label for="ppAkun">Akun pendapatan</label><select id="ppAkun"></select></div>'+
-   '<div class="field full"><label for="ppDesk">Deskripsi (tampil di invoice)</label><input id="ppDesk" maxlength="200" placeholder="Contoh: termasuk peralatan, dive guide, dan snack"></div>'+
+   '<div class="field full"><label for="ppDesk">Deskripsi (tampil di invoice)</label><input id="ppDesk" maxlength="200" placeholder="Contoh: termasuk instalasi dan training operator"></div>'+
    '<div class="field"><label for="ppStatus">Status</label><select id="ppStatus"><option value="Aktif">Aktif</option><option value="Nonaktif">Nonaktif</option></select></div>'+
   '</div><div class="actions"><button class="btn secondary" type="button" onclick="posResetPaket()">Kosongkan</button><button class="btn primary" type="submit">Simpan Paket</button></div></form></div>'+
  '<div class="panel"><div class="tablewrap"><table class="pos-tbl"><thead><tr><th>Kode</th><th>Nama paket</th><th>Kategori</th><th class="num">Harga</th><th>Akun</th><th>Status</th><th class="pos-edit">Aksi</th></tr></thead><tbody id="ppBody"></tbody></table></div></div>'+
@@ -2683,10 +2683,14 @@ function renderPaket(){
   $('ppBody').innerHTML=d.paket.length?d.paket.map((p,i)=>
     '<tr><td data-label="Kode">'+esc(p.kode)+'</td><td data-label="Nama paket"><b>'+esc(p.nama)+'</b>'+(p.deskripsi?'<div class="muted">'+esc(p.deskripsi)+'</div>':'')+'</td><td data-label="Kategori">'+esc(p.kategori||'-')+'</td>'+
     '<td class="num" data-label="Harga">'+rp(p.harga)+(p.satuan?' / '+esc(p.satuan):'')+'</td><td data-label="Akun">'+(p.akun?esc(p.akun+' \u2014 '+(nm[p.akun]||'')):'<span class="muted">bawaan</span>')+'</td>'+
-    '<td data-label="Status"><span class="pill'+(p.status==='Aktif'?'':' off')+'">'+esc(p.status)+'</span></td><td class="act pos-edit"><button class="btn sm secondary" type="button" onclick="posEditPaket('+i+')">Edit</button></td></tr>').join('')
+    '<td data-label="Status"><span class="pill'+(p.status==='Aktif'?'':' off')+'">'+esc(p.status)+'</span></td><td class="act pos-edit" style="white-space:nowrap"><button class="btn sm secondary" type="button" onclick="posEditPaket('+i+')">Edit</button> <button class="btn sm danger" type="button" onclick="posHapusPaket('+i+')">Hapus</button></td></tr>').join('')
     :'<tr><td class="empty" colspan="7">Belum ada paket. Tambahkan paket di atas, atau ketik item manual saat membuat invoice.</td></tr>';
 }
 window.posResetPaket=function(){$('ppForm').reset();$('ppKode').value='';$('ppJudul').textContent='Tambah paket layanan';};
+window.posHapusPaket=function(i){
+  const p=P.data.paket[i];if(!p)return;
+  konfirm('Hapus paket "'+p.nama+'" ('+p.kode+')? Invoice yang sudah memakai paket ini tidak berubah.',()=>rpc('posHapusPaket',[p.kode],r=>{notice(r.message);if($('ppKode').value===p.kode)window.posResetPaket();muat(renderPaket);}),'Ya, hapus');
+};
 window.posEditPaket=function(i){
   const p=P.data.paket[i];if(!p)return;
   $('ppKode').value=p.kode;$('ppNama').value=p.nama;$('ppKat').value=p.kategori;$('ppSatuan').value=p.satuan;setNum($('ppHarga'),p.harga);
