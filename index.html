@@ -2763,8 +2763,10 @@ window.posMuatDaftar=function(){
 };
 window.posBuka=function(no){bukaInvoice(no);};
 window.posHapusInv=function(no,nama,adaBayar){
-  if(adaBayar){notice('Invoice '+no+' masih punya pembayaran. Buka invoice, batalkan pembayarannya dulu (jurnal ikut dibatalkan), lalu hapus.',true);return;}
-  konfirm('Hapus invoice '+no+(nama?' ('+nama+')':'')+'? Invoice dan rinciannya dihapus permanen.',()=>rpc('posHapusInvoice',[no],r=>{notice(r.message);window.posMuatDaftar();}),'Ya, hapus');
+  const teks=adaBayar
+    ?'Invoice '+no+(nama?' ('+nama+')':'')+' sudah punya pembayaran. Menghapusnya juga MEMBATALKAN pembayaran dan jurnalnya, sehingga pendapatan dan kas dari invoice ini keluar dari laporan. Lanjutkan hanya bila ini transaksi percobaan atau salah input.'
+    :'Hapus invoice '+no+(nama?' ('+nama+')':'')+'? Invoice dan rinciannya dihapus permanen.';
+  konfirm(teks,()=>rpc('posHapusInvoice',[no,!!adaBayar],r=>{notice(r.message);window.posMuatDaftar();}),adaBayar?'Ya, hapus & batalkan pembayaran':'Ya, hapus');
 };
 
 /* ============ Paket ============ */
