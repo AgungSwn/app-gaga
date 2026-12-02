@@ -446,7 +446,7 @@ window.addEventListener('unhandledrejection',function(e){t('Galat: '+((e.reason&
       <div class="panel">
         <div class="field"><label for="fCari">Cari keterangan / nominal</label>
           <div class="searchrow"><input id="fCari" placeholder="Nama tamu, nominal, kode TX" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();loadJurnal(true)}"><button class="btn primary" type="button" onclick="loadJurnal(true)">Cari</button></div></div>
-        <div class="field" style="margin-top:12px;max-width:280px"><label for="fUrut">Urutan tanggal</label><select id="fUrut" onchange="loadJurnal(true)"><option value="baru">Terbaru dulu</option><option value="lama">Terlama dulu</option></select></div>
+        <div class="field" id="fUrutBox" style="margin-top:12px"><label for="fUrut">Urutan tanggal</label><select id="fUrut" onchange="loadJurnal(true)"><option value="baru">Terbaru dulu</option><option value="lama">Terlama dulu</option></select></div>
         <details id="fDet" style="margin-top:12px"><summary class="filtersum">Filter lainnya (tanggal, OPR, sumber, akun)</summary>
           <div class="grid g2" style="margin-top:12px">
             <div class="field"><label for="fDari">Dari tanggal</label><input type="date" id="fDari"></div>
@@ -3272,6 +3272,14 @@ new MutationObserver(()=>pasangTombol()).observe(document.querySelector('.conten
 .entrytable td.c-act{white-space:nowrap!important;width:1%}
 .entrytable td.c-act .btn{display:inline-flex!important;width:auto!important;margin:0!important;vertical-align:middle}
 .entrytable td.c-act .btn+.btn{margin-left:6px!important}
+</style>
+<style id="filterRingkas">
+/* Filter Daftar Jurnal: kotak pilihan selebar isinya */
+#fUrutBox{width:190px;max-width:100%}
+#fDet .grid.g2{display:flex!important;flex-wrap:wrap;gap:12px}
+#fDet .grid.g2 .field{flex:0 0 190px;width:190px;max-width:100%}
+#fDet .field:has(#fAkun){width:340px;max-width:100%}
+@media(max-width:760px){#fDet .grid.g2 .field{flex:1 1 calc(50% - 6px);width:auto}#fDet .field:has(#fAkun),#fUrutBox{width:100%}}
 </style>
 </body>
 </html>
