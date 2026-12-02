@@ -3846,6 +3846,17 @@ document.addEventListener('click',ev=>{
 /* Kode Akun: nomor rata (digit sama lebar) */
 #akunTable td.kd{font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif!important;font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;font-weight:700;width:72px;white-space:nowrap;text-align:left;letter-spacing:.3px}
 </style>
+<style id="tombolGaris">
+/* Tombol aksi di tabel: model garis (outline) yang ramping agar baris tidak tinggi */
+table td.act .btn,table td.dm-edit .btn,table td.stk-edit .btn{background:transparent!important;border:1px solid #b9b39d!important;color:#45484d!important;box-shadow:none!important;
+  min-height:0!important;height:auto!important;padding:3px 10px!important;font-size:12px!important;font-weight:600!important;line-height:1.4!important;border-radius:6px!important}
+table td.act .btn:hover,table td.dm-edit .btn:hover,table td.stk-edit .btn:hover{background:#f7f0d9!important}
+table td.act .btn.danger,table td.dm-edit .btn.danger,table td.stk-edit .btn.danger{border-color:#e5a3a3!important;color:#b91c1c!important}
+table td.act .btn.danger:hover,table td.dm-edit .btn.danger:hover,table td.stk-edit .btn.danger:hover{background:#fef2f2!important}
+table td.act .btn.primary{border-color:#6e7278!important;color:#3f4247!important}
+table td.act,table td.dm-edit,table td.stk-edit{vertical-align:middle;white-space:nowrap}
+#akunTable td,#operatorTable td,#userTable td{vertical-align:middle}
+</style>
 </body>
 </html>
  
