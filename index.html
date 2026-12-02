@@ -3726,11 +3726,11 @@ window.stkLoad=function(pg){muat(()=>{if(pg==='pemakaian')pakai();else stok();})
 /* ================= PEMAKAIAN ================= */
 function pakai(){
   const d=K.d,sec=$('page-pemakaian');
-  sec.innerHTML='<h1 class="heading">Pemakaian Sparepart</h1><p class="subtitle">Sparepart dari stok yang dipakai untuk merakit mesin. Jurnal otomatis: Debit '+esc(d.akun.pakai+' '+d.akunNama.pakai)+' / Kredit '+esc(d.akun.pers+' '+(d.akunNama.pers||'Persediaan Sparepart'))+', senilai harga rata-rata.</p>'+
+  sec.innerHTML='<h1 class="heading">Pemakaian Sparepart</h1><p class="subtitle">Sparepart dari stok yang dipakai untuk merakit mesin pesanan (invoice). Jurnal otomatis: Debit '+esc(d.akun.pakai+' '+d.akunNama.pakai)+' / Kredit '+esc(d.akun.pers+' '+(d.akunNama.pers||'Persediaan Sparepart'))+', senilai harga rata-rata.</p>'+
   '<div class="panel stk-edit"><form id="pkForm"><div class="g4">'+
    '<div class="field"><label for="pkTgl">Tanggal</label><input type="date" id="pkTgl" value="'+esc(d.hariIni)+'"></div>'+
    '<div class="field"><label for="pkOpr">OPR</label>'+opr('pkOpr')+'</div>'+
-   '<div class="field"><label for="pkUnit">Unit mesin (rakitan) *</label><input id="pkUnit" list="pkUnitL" maxlength="120" autocomplete="off" placeholder="Contoh: MK-8 #01 H. Mail"><datalist id="pkUnitL">'+d.units.map(u=>'<option value="'+esc(u.unit)+'">').join('')+'</datalist></div>'+
+   '<div class="field" style="grid-column:span 2"><label for="pkInv">Pesanan mesin (invoice) *</label><select id="pkInv"><option value="">-- Pilih pesanan --</option>'+(d.pesanan||[]).map(x=>'<option value="'+esc(x.no)+'">'+esc(x.no)+' \u2014 '+esc((x.pelanggan||'-')+' \u00b7 '+x.mesin)+'</option>').join('')+'</select>'+((d.pesanan||[]).length?'':'<div class="muted">Belum ada invoice berisi mesin. Buat pesanannya dulu di POS Penjualan.</div>')+'</div>'+
    '<div class="field"><label for="pkTek">Teknisi</label><input id="pkTek" list="pkTekL" maxlength="120" autocomplete="off"><datalist id="pkTekL">'+d.karyawan.map(k=>'<option value="'+esc(k)+'">').join('')+'</datalist></div>'+
   '</div>'+
   '<div class="stk-rows" id="pkRows"><div class="stk-row pk stk-hd"><span>Sparepart</span><span>Jumlah</span><span style="text-align:right">Nilai (harga rata-rata)</span><span></span></div></div>'+
@@ -3740,10 +3740,10 @@ function pakai(){
   '<div class="actions"><button class="btn secondary" type="button" id="pkReset">Kosongkan</button><button class="btn primary" type="submit" id="pkSave">Simpan Pemakaian</button></div>'+
   (d.produk.length?'':'<p class="muted">Belum ada sparepart. Tambahkan produk berkategori Sparepart di Penjualan &gt; Pengaturan &gt; Produk, lalu catat stok masuk.</p>')+
   '</form></div>'+
-  '<div class="panel"><h3 style="margin:0 0 10px">Biaya sparepart per unit mesin</h3><div class="tablewrap"><table class="pos-tbl"><thead><tr><th>Unit mesin</th><th class="num">Total HPP sparepart</th></tr></thead><tbody>'+
-   (d.units.length?d.units.map(u=>'<tr><td><a href="#" data-unit="'+esc(u.unit)+'">'+esc(u.unit)+'</a></td><td class="num">'+Rp(u.nilai)+'</td></tr>').join(''):'<tr><td class="empty" colspan="2">Belum ada pemakaian.</td></tr>')+'</tbody></table></div></div>'+
-  '<div class="panel"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><h3 style="margin:0;flex:1">Riwayat pemakaian</h3><input id="pkCari" placeholder="Cari unit mesin..." style="max-width:260px"></div>'+
-   '<div class="tablewrap"><table class="pos-tbl"><thead><tr><th>No.</th><th>Tanggal</th><th>Unit mesin</th><th>Sparepart</th><th class="num">Nilai</th><th class="stk-edit">Aksi</th></tr></thead><tbody id="pkList"></tbody></table></div></div>';
+  '<div class="panel"><h3 style="margin:0 0 4px">Laba per pesanan mesin</h3><p class="muted" style="margin:0 0 10px">Harga jual (total invoice) dikurangi sparepart yang dirakit dan HPP lain yang dicatat dengan Kode TX = nomor invoice (sparepart ikut terjual, ongkir, cat, upah borongan, dll.).</p>'+
+   '<div class="tablewrap"><table class="pos-tbl"><thead><tr><th>Pesanan</th><th>Pelanggan / mesin</th><th class="num">Harga jual</th><th class="num">Sparepart dirakit</th><th class="num">HPP lain</th><th class="num">Laba</th><th class="num">Margin</th></tr></thead><tbody id="pkLaba"><tr><td class="empty" colspan="7">Memuat...</td></tr></tbody></table></div></div>'+
+  '<div class="panel"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><h3 style="margin:0;flex:1">Riwayat pemakaian</h3><input id="pkCari" placeholder="Cari no. invoice / pelanggan..." style="max-width:280px"></div>'+
+   '<div class="tablewrap"><table class="pos-tbl"><thead><tr><th>No.</th><th>Tanggal</th><th>Pesanan</th><th>Sparepart</th><th class="num">Nilai</th><th class="stk-edit">Aksi</th></tr></thead><tbody id="pkList"></tbody></table></div></div>';
   const tambah=()=>{$('pkRows').insertAdjacentHTML('beforeend','<div class="stk-row pk"><select class="r-kode">'+opsiProduk('')+'</select><input class="r-qty" inputmode="decimal" value="1"><div><div class="nil r-nil">Rp 0</div><div class="inf r-inf" style="text-align:right"></div></div><button type="button" class="del" title="Hapus">&times;</button></div>');hitung();};
   const hitung=()=>{let t=0;sec.querySelectorAll('#pkRows .stk-row:not(.stk-hd)').forEach(r=>{const p=prod(r.querySelector('.r-kode').value),q=angka(r.querySelector('.r-qty').value);const v=p&&q>0?Math.round(p.rata*q):0;t+=v;r.querySelector('.r-nil').textContent=Rp(v);r.querySelector('.r-inf').textContent=p?('stok '+Q(p.qty)+' · rata '+Rp(p.rata)):'';r.querySelector('.r-inf').className='inf r-inf'+(p&&q>p.qty?' bad':'');});$('pkTot').textContent=Rp(t);};
   $('pkAdd').onclick=tambah;tambah();
@@ -3753,9 +3753,17 @@ function pakai(){
   $('pkForm').onsubmit=ev=>{ev.preventDefault();
     const items=[].slice.call(sec.querySelectorAll('#pkRows .stk-row:not(.stk-hd)')).map(r=>({kode:r.querySelector('.r-kode').value,qty:angka(r.querySelector('.r-qty').value)})).filter(x=>x.kode);
     const b=$('pkSave');b.disabled=true;
-    rpc('stokPakai',[{tanggal:$('pkTgl').value,opr:$('pkOpr').value,unit:$('pkUnit').value,teknisi:$('pkTek').value,keterangan:$('pkKet').value,items:items}],r=>{notice(r.message);window.stkLoad('pemakaian');},()=>{b.disabled=false;});
+    rpc('stokPakai',[{tanggal:$('pkTgl').value,opr:$('pkOpr').value,invoice:$('pkInv').value,teknisi:$('pkTek').value,keterangan:$('pkKet').value,items:items}],r=>{notice(r.message);window.stkLoad('pemakaian');},()=>{b.disabled=false;});
   };
-  sec.querySelector('tbody').addEventListener('click',ev=>{const a=ev.target.closest('[data-unit]');if(!a)return;ev.preventDefault();$('pkCari').value=a.dataset.unit;riwayatPakai();});
+  $('pkLaba').addEventListener('click',ev=>{const a=ev.target.closest('[data-unit]');if(!a)return;ev.preventDefault();$('pkCari').value=a.dataset.unit;riwayatPakai();$('pkCari').scrollIntoView({behavior:'smooth',block:'center'});});
+  rpc('stokLabaPesanan',[],rows=>{
+    const t={j:0,s:0,h:0,l:0};
+    $('pkLaba').innerHTML=rows.length?rows.map(x=>{t.j+=x.total;t.s+=x.sparepart;t.h+=x.hppLain;t.l+=x.laba;
+      return '<tr class="'+(x.status==='Batal'?'void':'')+'"><td><a href="#" data-unit="'+esc(x.no)+'"><b>'+esc(x.no)+'</b></a><div class="sub">'+esc(x.tgl)+'</div></td><td>'+esc(x.pelanggan||'-')+'<div class="sub">'+esc(x.mesin)+'</div></td>'+
+      '<td class="num">'+Rp(x.total)+'</td><td class="num">'+Rp(x.sparepart)+'</td><td class="num">'+Rp(x.hppLain)+'</td><td class="num"><b class="'+(x.laba<0?'bad':'')+'">'+Rp(x.laba)+'</b></td><td class="num">'+(x.margin*100).toFixed(1).replace('.',',')+'%</td></tr>';}).join('')+
+      '<tr style="font-weight:800;background:#f7f0d9"><td colspan="2">Total</td><td class="num">'+Rp(t.j)+'</td><td class="num">'+Rp(t.s)+'</td><td class="num">'+Rp(t.h)+'</td><td class="num">'+Rp(t.l)+'</td><td class="num">'+(t.j?(t.l/t.j*100).toFixed(1).replace('.',','):'0')+'%</td></tr>'
+      :'<tr><td class="empty" colspan="7">Belum ada pesanan mesin.</td></tr>';
+  });
   $('pkCari').addEventListener('input',()=>{clearTimeout(K.t);K.t=setTimeout(riwayatPakai,300);});
   riwayatPakai();
 }
@@ -3871,7 +3879,7 @@ select{font-variant-numeric:tabular-nums}
 </style>
 <script>
 (function(){
-const POLA=/^\s*([A-Za-z0-9][A-Za-z0-9.\-\/]{0,11})\s+—\s+(.+)$/;
+const POLA=/^\s*([A-Za-z0-9][A-Za-z0-9.\-\/]{0,15})\s+—\s+(.+)$/;
 let pop=null,aktif=null;
 function cocok(sel){
   if(!sel||sel.multiple||sel.disabled||sel.size>1)return false;
