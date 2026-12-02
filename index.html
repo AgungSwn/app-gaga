@@ -2442,6 +2442,8 @@ GROUP.pos='pos';TITLE.pos='POS Penjualan';
  '<button class="btn secondary" type="button" onclick="posTutup()">&larr; Kembali</button>'+
  '<button class="btn primary" type="button" onclick="posCetak()">Cetak / PDF</button>'+
  '<button class="btn primary" type="button" onclick="posJpg()">Simpan JPG</button>'+
+ '<button class="btn primary" type="button" onclick="posCetakHp()" title="Invoice ukuran HP (lebar 10 cm)">Cetak HP</button>'+
+ '<button class="btn primary" type="button" onclick="posJpgHp()" title="Gambar invoice ukuran HP">JPG HP</button>'+
  '<button class="btn primary" type="button" onclick="posWa()">WhatsApp</button>'+
  '<span class="gap"></span>'+
  '<button class="btn secondary pos-edit" id="pvBtnBayar" type="button" onclick="posFormBayar(\'bayar\')">+ Pembayaran</button>'+
@@ -2869,6 +2871,67 @@ function renderInvoice(d){
   '<div class="inv-sign"><div><div class="ln"></div><div>'+t.cust+'<br><b>'+esc(d.pelanggan)+'</b></div></div><div><div class="ln"></div><div>'+t.iss+'<br><b>'+esc(d.penandatangan||d.profil.nama||'')+'</b></div></div></div>'+
   (d.penutup?'<div class="inv-foot">'+esc(d.penutup)+'</div>':'');
 }
+/* ============ Invoice versi HP (lebar 100 mm) ============ */
+function renderInvoiceHp(d){
+  const en=d.bahasa==='EN',t=TX[d.bahasa]||TX.ID,F=x=>fdt(x,d.bahasa);
+  const st=d.statusBayar==='dp'?(en?d.labelDp.toUpperCase()+' RECEIVED':d.labelDp.toUpperCase()+' DITERIMA'):(t.st[d.statusBayar]||'');
+  const L=en?{inv:'Invoice',to:'To',desc:'Description',amt:'Amount',sub:'Subtotal',dsk:'Discount',tot:'Total',paid:'Paid',bal:'Balance due',pay:'Payment method',bank:'Bank',no:'Account no.',an:'Account name',copy:'Copy',regards:'Sincerely',stt:'PAYMENT STATUS',due:'Due by '}
+                :{inv:'Invoice',to:'Kepada',desc:'Uraian',amt:'Jumlah',sub:'Subtotal',dsk:'Diskon',tot:'Total',paid:'Sudah dibayar',bal:'Sisa tagihan',pay:'Metode pembayaran',bank:'Bank',no:'No. rekening',an:'Nama rekening',copy:'Salin',regards:'Hormat kami',stt:'STATUS PEMBAYARAN',due:'Pelunasan paling lambat '};
+  const q=x=>esc(String(x).replace('.',','));
+  const rek=(d.rekening||[]).filter(r=>r.bank||r.no);
+  const pay=rek.length?rek.map(r=>'<div class="hp-kv"><span>'+L.bank+'</span><b>'+esc(r.bank)+'</b></div><div class="hp-kv"><span>'+L.no+'</span><b>'+esc(r.no)+' <i class="hp-pill">'+L.copy+'</i></b></div>'+(r.an?'<div class="hp-kv"><span>'+L.an+'</span><b>'+esc(r.an.toUpperCase())+'</b></div>':'')).join('<div class="hp-sep"></div>')
+    :(d.infoBayar?'<div class="hp-pre">'+esc(d.infoBayar)+'</div>':'');
+  const kontak=[d.telepon,d.alamat].filter(Boolean);
+  return ''+
+  '<div class="hp-head"><div class="hp-brand"><svg aria-hidden="true"><use href="#appicon"/></svg><div><div class="nm">'+esc(d.profil.nama||'')+'</div>'+(d.profil.alamat?'<div class="ad">'+esc(d.profil.alamat)+'</div>':'')+'</div></div><div class="hp-ttl">'+L.inv+'</div></div>'+
+  '<div class="hp-band"><b>'+esc(d.no)+'</b><span>'+F(d.tanggal)+'</span></div>'+
+  '<div class="hp-to"><div class="lb">'+L.to+'</div><div class="nm">'+esc(d.pelanggan||'-')+'</div>'+kontak.map(x=>'<div>'+esc(x)+'</div>').join('')+'</div>'+
+  '<div class="hp-th"><span>'+L.desc+'</span><span>'+L.amt+'</span></div>'+
+  d.items.map((it,i)=>'<div class="hp-it'+(i%2?'':' alt')+'"><div class="r"><span class="n">'+esc(it.nama)+'</span><span>'+rp(Math.round(it.qty*it.harga))+'</span></div><div class="s">'+q(it.qty)+(it.satuan?' '+esc(it.satuan):'')+' × '+rp(it.harga)+'</div></div>').join('')+
+  '<div class="hp-r hp-subr"><span>'+L.sub+'</span><span>'+rp(d.subtotal)+'</span></div>'+
+  (d.diskon>0?'<div class="hp-r"><span>'+L.dsk+'</span><span>−'+rp(d.diskon)+'</span></div>':'')+
+  '<div class="hp-r hp-tot"><span>'+L.tot+'</span><span>'+rp(d.total)+'</span></div>'+
+  (d.net>0?'<div class="hp-r"><span>'+L.paid+'</span><span>'+rp(d.net)+'</span></div><div class="hp-r hp-bal"><span>'+L.bal+'</span><span>'+rp(d.sisa)+'</span></div>':'')+
+  (d.jatuhTempo&&d.sisa>0&&d.status!=='Batal'?'<div class="hp-due">'+L.due+F(d.jatuhTempo)+'</div>':'')+
+  (pay?'<div class="hp-box"><div class="hd">'+L.pay+'</div>'+pay+'</div>':'')+
+  '<div class="hp-foot"><div class="hp-sign"><div>'+L.regards+'</div><div class="ln"></div><b>'+esc(d.penandatangan||d.profil.nama||'')+'</b></div>'+
+   '<div class="hp-st st-'+esc(d.statusBayar)+'"><div class="k">'+L.stt+'</div><div class="v">'+esc(st)+'</div></div></div>';
+}
+function hpSiapkan(){
+  if(!P.det)return null;
+  let w=$('posHpWrap');
+  if(!w){w=document.createElement('div');w.id='posHpWrap';w.innerHTML='<div class="hp-paper" id="posHpPaper"></div>';document.body.appendChild(w);}
+  $('posHpPaper').innerHTML=renderInvoiceHp(P.det);
+  return $('posHpPaper');
+}
+window.posCetakHp=function(){
+  const el=hpSiapkan();if(!el)return;
+  const w=$('posHpWrap');w.classList.add('ukur');
+  const tinggiMm=Math.ceil(el.getBoundingClientRect().height*25.4/96)+2;
+  w.classList.remove('ukur');
+  const st=document.createElement('style');st.id='hpPage';
+  st.textContent='@page{size:100mm '+Math.max(tinggiMm,120)+'mm!important;margin:0!important}';
+  document.body.appendChild(st);
+  document.body.classList.add('hp-printing');
+  const done=()=>{document.body.classList.remove('hp-printing');const e=$('hpPage');if(e)e.remove();window.removeEventListener('afterprint',done);};
+  window.addEventListener('afterprint',done);
+  setTimeout(()=>{try{window.print();}catch(e){notice('Cetak tidak tersedia di peramban ini.',true);}setTimeout(done,1500);},80);
+};
+window.posJpgHp=function(){
+  const el=hpSiapkan();if(!el)return;
+  const nama=P.det.no+'_HP.jpg',w=$('posHpWrap');
+  const go=()=>{
+    busy(true);w.classList.add('ukur');
+    window.html2canvas(el,{scale:3,backgroundColor:'#ffffff',useCORS:true})
+    .then(c=>{w.classList.remove('ukur');busy(false);c.toBlob(b=>{if(!b){notice('Gagal membuat gambar.',true);return;}tampilGambar(URL.createObjectURL(b),nama);},'image/jpeg',0.92);})
+    .catch(e=>{w.classList.remove('ukur');busy(false);notice('Gagal membuat gambar: '+((e&&e.message)||e)+'. Gunakan Cetak HP.',true);});
+  };
+  if(window.html2canvas){go();return;}
+  const s=document.createElement('script');
+  s.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+  s.onload=go;s.onerror=()=>notice('Modul gambar tidak dapat dimuat (periksa koneksi). Gunakan Cetak HP.',true);
+  document.head.appendChild(s);
+};
 function bukaInvoice(no){
   rpc('posDetailInvoice',[no],d=>{
     P.det=d;
@@ -3539,6 +3602,60 @@ window.dmData=S;
 .ks-aksi .btn.primary{flex:2;font-size:16px}
 @media(max-width:900px){.kasir{grid-template-columns:1fr}.ks-kanan{position:static}.ks-grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}.ks-cart{max-height:none}}
 @media(max-width:420px){.ks-row{grid-template-columns:110px 1fr}.ci-b{padding-left:0}}
+</style>
+<style id="invHpCss">
+/* Invoice versi HP: lebar 100 mm (378 px) */
+#posHpWrap{display:none}
+#posHpWrap.ukur{display:block;position:fixed;left:0;top:0;z-index:-9999;pointer-events:none}
+.hp-paper{width:378px;box-sizing:border-box;padding:22px 20px 24px;background:#fff;color:#2e3033;font-family:'Poppins',system-ui,sans-serif;font-size:12px;line-height:1.4}
+.hp-paper .hp-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding-bottom:12px;border-bottom:2px solid #3f4247}
+.hp-paper .hp-brand{display:flex;gap:8px;align-items:center;min-width:0}
+.hp-paper .hp-brand svg{width:38px;height:38px;flex:0 0 38px}
+.hp-paper .hp-brand .nm{font-weight:800;font-size:12.5px;line-height:1.2}
+.hp-paper .hp-brand .ad{font-size:9.5px;color:#75736b}
+.hp-paper .hp-ttl{font-size:24px;font-weight:800;color:#3f4247;line-height:1}
+.hp-paper .hp-band{display:flex;justify-content:space-between;align-items:center;background:#f7f0d9;border-left:3px solid #b8973a;padding:7px 10px;margin:12px 0}
+.hp-paper .hp-band b{font-size:12px;letter-spacing:.3px}
+.hp-paper .hp-band span{color:#55595f;font-size:11.5px}
+.hp-paper .hp-to{margin-bottom:12px;font-size:11.5px;color:#45484d}
+.hp-paper .hp-to .lb{font-size:10.5px;color:#75736b}
+.hp-paper .hp-to .nm{font-size:16px;font-weight:800;color:#2e3033;line-height:1.25}
+.hp-paper .hp-th{display:flex;justify-content:space-between;font-weight:700;color:#8d6f1f;border-bottom:1.5px solid #b8973a;padding:4px 6px}
+.hp-paper .hp-it{padding:7px 6px;border-bottom:1px solid #eee6cf}
+.hp-paper .hp-it.alt{background:#fbf6e3}
+.hp-paper .hp-it .r{display:flex;justify-content:space-between;gap:10px}
+.hp-paper .hp-it .n{font-weight:600}
+.hp-paper .hp-it .r span:last-child{white-space:nowrap}
+.hp-paper .hp-it .s{font-size:10.5px;color:#75736b}
+.hp-paper .hp-r{display:flex;justify-content:space-between;padding:5px 6px}
+.hp-paper .hp-subr{border-bottom:1.5px solid #3f4247}
+.hp-paper .hp-tot{font-size:17px;font-weight:800;color:#3f4247;padding-top:8px;padding-bottom:8px}
+.hp-paper .hp-tot span:last-child{color:#8d6f1f}
+.hp-paper .hp-bal{font-weight:800;background:#3f4247;color:#fff;border-radius:6px}
+.hp-paper .hp-due{font-size:10.5px;color:#75736b;text-align:right;padding:2px 6px}
+.hp-paper .hp-box{border:1.5px solid #b8973a;border-radius:10px;padding:9px 12px;margin-top:14px}
+.hp-paper .hp-box .hd{font-weight:800;color:#8d6f1f;margin-bottom:4px}
+.hp-paper .hp-kv{display:grid;grid-template-columns:92px 1fr;gap:6px;padding:2px 0;font-size:11.5px}
+.hp-paper .hp-kv span{color:#75736b}
+.hp-paper .hp-pill{font-style:normal;font-size:9.5px;font-weight:700;color:#8d6f1f;border:1px solid #b8973a;border-radius:10px;padding:1px 7px;margin-left:6px}
+.hp-paper .hp-sep{border-top:1px dashed #e6dcc0;margin:5px 0}
+.hp-paper .hp-pre{white-space:pre-line;font-size:11.5px}
+.hp-paper .hp-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:20px}
+.hp-paper .hp-sign{flex:1;text-align:center;font-size:10.5px;color:#55595f}
+.hp-paper .hp-sign .ln{border-bottom:1px solid #3f4247;height:52px;margin:0 8px 4px}
+.hp-paper .hp-sign b{color:#2e3033;font-size:12px}
+.hp-paper .hp-st{flex:0 0 128px;border:2px solid #3f4247;border-radius:10px;text-align:center;padding:10px 6px;background:#f7f0d9}
+.hp-paper .hp-st .k{font-size:8.5px;font-weight:700;letter-spacing:.6px;color:#55595f}
+.hp-paper .hp-st .v{font-size:16px;font-weight:800;line-height:1.15;margin-top:3px;color:#3f4247}
+.hp-paper .hp-st.st-lunas{border-color:#15803d;background:#ecfdf3}.hp-paper .hp-st.st-lunas .v{color:#15803d}
+.hp-paper .hp-st.st-belum,.hp-paper .hp-st.st-batal{border-color:#b91c1c;background:#fef2f2}.hp-paper .hp-st.st-belum .v,.hp-paper .hp-st.st-batal .v{color:#b91c1c}
+.hp-paper .hp-st.st-dp{border-color:#b8973a}.hp-paper .hp-st.st-dp .v{color:#8d6f1f}
+@media print{
+  body.hp-printing>*:not(#posHpWrap):not(svg){display:none!important}
+  body.hp-printing{background:#fff!important;margin:0!important;padding:0!important}
+  body.hp-printing #posHpWrap{display:block!important;position:static!important}
+  body.hp-printing .hp-paper{width:100mm;padding:6mm 5.5mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
 </style>
 </body>
 </html>
