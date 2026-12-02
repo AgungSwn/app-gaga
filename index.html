@@ -2319,7 +2319,7 @@ GROUP.pos='pos';TITLE.pos='POS Penjualan';
   '<div class="grid">'+
    '<div class="field"><label for="pfTgl">Tanggal invoice *</label><input type="date" id="pfTgl" required></div>'+
    '<div class="field"><label for="pfOpr">OPR *</label><select id="pfOpr" required></select></div>'+
-   '<div class="field full"><label for="pfNama">Nama pelanggan</label><input id="pfNama" maxlength="120" autocomplete="off" placeholder="Kosongkan jika pelanggan isi sendiri lewat link"><div class="muted">Pelanggan bisa mengisi nama, HP, dan email sendiri lewat link booking.</div></div>'+
+   '<div class="field full"><label for="pfNama">Nama pelanggan</label><input id="pfNama" maxlength="120" autocomplete="off" placeholder="Nama pelanggan / perusahaan"><div class="muted">Pelanggan bisa mengisi nama, HP, dan email sendiri lewat link booking.</div></div>'+
    '<div class="field"><label for="pfTelp">Telepon / WhatsApp</label><input id="pfTelp" maxlength="40" inputmode="tel" autocomplete="off" placeholder="+62 812 ..."></div>'+
    '<div class="field"><label for="pfEmail">Email</label><input id="pfEmail" type="email" maxlength="120" autocomplete="off"></div>'+
    '<div class="field full"><label for="pfAlamat">Alamat / asal (opsional)</label><input id="pfAlamat" maxlength="200" autocomplete="off"></div>'+
@@ -2861,6 +2861,7 @@ function qrKe(el,url){
   });
 }
 function panelBooking(d,can){
+  return ''; /* link booking pelanggan dinonaktifkan */
   let h='<h3 style="margin:18px 0 6px">Link booking (pelanggan isi data &amp; bukti DP)</h3>';
   if(d.linkBooking){
     h+='<p class="muted" style="margin:0">Kirim link ini ke pelanggan. Pelanggan mengisi data diri dan mengunggah bukti DP, lalu data masuk ke invoice ini.</p><div class="pos-qrlink">'+esc(d.linkBooking)+'</div>'+
