@@ -1010,7 +1010,7 @@ function saveOpname(){
 /* ============ Master ============ */
 const MASTER={
   akun:{get:'getMasterAkun',save:'simpanMasterAkun',table:'akunTable',cols:7,
-    row:(r,act)=>`<td data-label="Kode">${esc(r.Kode_Akun)}</td><td data-label="Nama akun">${esc(r.Nama_Akun)}</td><td data-label="Kategori">${esc(r.Kategori)}</td><td data-label="Subkategori">${esc(r.Subkategori)}</td><td data-label="Saldo normal">${esc(r.Saldo_Normal)}</td><td data-label="Status">${esc(r.Status)}</td>${act}`},
+    row:(r,act)=>`<td data-label="Kode" class="kd">${esc(r.Kode_Akun)}</td><td data-label="Nama akun">${esc(r.Nama_Akun)}</td><td data-label="Kategori">${esc(r.Kategori)}</td><td data-label="Subkategori">${esc(r.Subkategori)}</td><td data-label="Saldo normal">${esc(r.Saldo_Normal)}</td><td data-label="Status">${esc(r.Status)}</td>${act}`},
   operator:{get:'getMasterOperator',save:'simpanMasterOperator',table:'operatorTable',cols:5,
     row:(r,act)=>`<td data-label="Kode">${esc(r.Kode_OPR)}</td><td data-label="Nama">${esc(r.Nama)}</td><td data-label="Sumber">${esc(r.Sumber)}</td><td data-label="Status">${esc(r.Status)}</td>${act}`},
   user:{get:'getMasterUser',save:'simpanMasterUser',table:'userTable',cols:5,
@@ -3842,6 +3842,10 @@ document.addEventListener('click',ev=>{
 });
 })();
 </script>
+<style id="kodeAkunRata">
+/* Kode Akun: nomor rata (digit sama lebar) */
+#akunTable td.kd{font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif!important;font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;font-weight:700;width:72px;white-space:nowrap;text-align:left;letter-spacing:.3px}
+</style>
 </body>
 </html>
  
