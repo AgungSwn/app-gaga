@@ -446,6 +446,7 @@ window.addEventListener('unhandledrejection',function(e){t('Galat: '+((e.reason&
       <div class="panel">
         <div class="field"><label for="fCari">Cari keterangan / nominal</label>
           <div class="searchrow"><input id="fCari" placeholder="Nama tamu, nominal, kode TX" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();loadJurnal(true)}"><button class="btn primary" type="button" onclick="loadJurnal(true)">Cari</button></div></div>
+        <div class="field" style="margin-top:12px;max-width:280px"><label for="fUrut">Urutan tanggal</label><select id="fUrut" onchange="loadJurnal(true)"><option value="baru">Terbaru dulu</option><option value="lama">Terlama dulu</option></select></div>
         <details id="fDet" style="margin-top:12px"><summary class="filtersum">Filter lainnya (tanggal, OPR, sumber, akun)</summary>
           <div class="grid g2" style="margin-top:12px">
             <div class="field"><label for="fDari">Dari tanggal</label><input type="date" id="fDari"></div>
@@ -808,11 +809,11 @@ function initJurnal(){
     loadJurnal(true);
   });
 }
-function resetFilter(){['fDari','fSampai','fCari','fOpr','fSumber','fAkun'].forEach(id=>$(id).value='');loadJurnal(true);}
+function resetFilter(){['fDari','fSampai','fCari','fOpr','fSumber','fAkun'].forEach(id=>$(id).value='');$('fUrut').value='baru';loadJurnal(true);}
 function pageJ(d){state.jPage+=d;loadJurnal(false);}
 function loadJurnal(reset){
   if(reset)state.jPage=1;
-  const f={dari:$('fDari').value,sampai:$('fSampai').value,q:$('fCari').value,opr:$('fOpr').value,sumber:$('fSumber').value,akun:$('fAkun').value,page:state.jPage};
+  const f={dari:$('fDari').value,sampai:$('fSampai').value,q:$('fCari').value,opr:$('fOpr').value,sumber:$('fSumber').value,akun:$('fAkun').value,urut:$('fUrut').value,page:state.jPage};
   rpc('getDaftarJurnal',[f],r=>{
     state.jPage=r.page;
     state.jRows=r.rows;$('jList').innerHTML=entryRows(r.rows,true);
