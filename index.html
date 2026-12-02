@@ -2756,12 +2756,16 @@ window.posMuatDaftar=function(){
     $('pdBody').innerHTML=r.rows.length?r.rows.map(x=>
       '<tr class="'+(x.status==='Batal'?'void':'')+'"><td data-label="No. Invoice"><b>'+esc(x.no)+'</b></td><td data-label="Tanggal">'+tglId(x.tanggal)+'</td><td data-label="Pelanggan">'+esc(x.pelanggan)+(x.pax?' ('+x.pax+' pax)':'')+(x.isi?'<div class="muted">Data peserta: '+x.isi+(x.pax?'/'+x.pax:'')+'</div>':'')+'</td>'+
       '<td data-label="Tgl kirim">'+(x.tglLayanan?tglId(x.tglLayanan):'-')+'</td><td class="num" data-label="Total">'+rp(x.total)+'</td><td class="num" data-label="Diterima">'+rp(x.net)+'</td><td class="num" data-label="Sisa">'+rp(x.sisa)+'</td>'+
-      '<td data-label="Status">'+stBadge(x.statusBayar,dp)+'</td><td class="act"><button class="btn sm primary" type="button" onclick="posBuka(\''+esc(x.no)+'\')">Lihat / Cetak</button></td></tr>').join('')
+      '<td data-label="Status">'+stBadge(x.statusBayar,dp)+'</td><td class="act" style="white-space:nowrap"><button class="btn sm primary" type="button" onclick="posBuka(\''+esc(x.no)+'\')">Lihat / Cetak</button>'+(bisaEdit()?' <button class="btn sm danger pos-edit" type="button" onclick="posHapusInv(\''+esc(x.no)+'\',\''+esc(x.pelanggan).replace(/'/g,'')+'\','+(x.net!==0?1:0)+')">Hapus</button>':'')+'</td></tr>').join('')
       :'<tr><td class="empty" colspan="9">Belum ada invoice.</td></tr>';
     $('pdInfo').textContent=r.total>r.rows.length?('Menampilkan '+r.rows.length+' dari '+r.total+' invoice terbaru. Persempit dengan pencarian atau tanggal.'):'';
   });
 };
 window.posBuka=function(no){bukaInvoice(no);};
+window.posHapusInv=function(no,nama,adaBayar){
+  if(adaBayar){notice('Invoice '+no+' masih punya pembayaran. Buka invoice, batalkan pembayarannya dulu (jurnal ikut dibatalkan), lalu hapus.',true);return;}
+  konfirm('Hapus invoice '+no+(nama?' ('+nama+')':'')+'? Invoice dan rinciannya dihapus permanen.',()=>rpc('posHapusInvoice',[no],r=>{notice(r.message);window.posMuatDaftar();}),'Ya, hapus');
+};
 
 /* ============ Paket ============ */
 function renderPaket(){
