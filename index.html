@@ -684,10 +684,13 @@ function busy(on){busyCount=Math.max(0,busyCount+(on?1:-1));$('busy').classList.
 function notice(msg,err){const n=$('notice');n.textContent=msg;n.className='notice '+(err?'err':'ok');clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>{n.className='notice';},6000);}
 function rpc(fn,args,ok,fail){
   busy(true);
+  const tok=window.SESI_TOKEN||'';  /* token yang dipakai saat permintaan dikirim */
   google.script.run
     .withSuccessHandler(r=>{busy(false);if(ok)ok(r);})
-    .withFailureHandler(e=>{busy(false);const hs=!!(e&&/SESI_HABIS/.test(e.message||''));if(hs&&window.sesiHabis)window.sesiHabis();if(fail)fail(e);else if(!hs)notice((e&&e.message)||String(e),true);})
-    .api(window.SESI_TOKEN||'',fn,args||[]);
+    .withFailureHandler(e=>{busy(false);const hs=!!(e&&/SESI_HABIS/.test(e.message||''));
+      if(hs&&tok!==(window.SESI_TOKEN||''))return; /* jawaban lama (sebelum login) - abaikan, jangan hapus sesi baru */
+      if(hs&&window.sesiHabis)window.sesiHabis();if(fail)fail(e);else if(!hs)notice((e&&e.message)||String(e),true);})
+    .api(tok,fn,args||[]);
 }
 
 /* ============ Navigasi ============ */
@@ -1553,6 +1556,20 @@ window.sesiHabis=function(){
   hapusTok();A.peran='';
   tampilLogin(had?'Sesi berakhir. Silakan masuk lagi.':'');
 };
+/* ID perangkat: dibuat sekali, disimpan permanen di browser ini (kunci perangkat di server) */
+function idPerangkat(){
+  const K='gaga_dev';
+  try{
+    let d=localStorage.getItem(K);
+    if(!d||!/^[A-Za-z0-9_-]{16,80}$/.test(d)){
+      const a=new Uint8Array(18);(window.crypto||window.msCrypto).getRandomValues(a);
+      d='d'+Array.from(a,x=>('0'+x.toString(16)).slice(-2)).join('');
+      localStorage.setItem(K,d);
+      if(localStorage.getItem(K)!==d)return '';
+    }
+    return d;
+  }catch(e){return '';}
+}
 function kirimLogin(ev){
   ev.preventDefault();
   const b=$('lgBtn');
@@ -1571,7 +1588,7 @@ function kirimLogin(ev){
       busy(false);b.disabled=false;b.textContent='Masuk';
       $('lgPesan').textContent=String((e&&e.message)||'Gagal masuk.').replace(/^Error:\s*/,'');
     })
-    .login($('lgEmail').value,$('lgSandi').value);
+    .login($('lgEmail').value,$('lgSandi').value,idPerangkat());
 }
 function keluar(){
   const selesai=()=>{hapusTok();A.peran='';state.form=null;state.masters={};tampilLogin('');};
@@ -1598,8 +1615,9 @@ function terapkan(){
   document.querySelectorAll('#page-profil input,#page-profil select,#page-profil textarea').forEach(e=>{e.disabled=(A.peran==='Pemilik');});
 }
 function muatAkses(){
+  const tok=window.SESI_TOKEN||'';
   rpc('getAksesSaya',[],r=>{
-    if(!r||!r.peran){window.sesiHabis();return;}
+    if(!r||!r.peran){if(tok!==(window.SESI_TOKEN||''))return;window.sesiHabis();return;}
     A.peran=r.peran;A.email=r.email||'';A.nama=r.nama||'';
     terapkan();
     const l=$('lgBox');if(l)l.remove();
@@ -2549,7 +2567,7 @@ function muat(cb){
     P.data=r;peringatan();isiOpsi();if(cb)cb();
   },e=>{
     const m=String((e&&e.message)||e||'').replace(/^Error:\s*/,'');
-    if(/SESI_HABIS/.test(m)){if(window.sesiHabis)window.sesiHabis();return;}
+    if(/SESI_HABIS/.test(m))return; /* rpc sudah menangani sesi habis */
     galatMuat(m);
   });
 }
@@ -3932,6 +3950,58 @@ document.addEventListener('keydown',ev=>{
   else if(ev.key==='Enter'){ev.preventDefault();if(i>=0)pilih(aktif,Number(its[i].dataset.i));}
   else if(ev.key==='Tab')tutup();
 },true);
+})();
+</script>
+<script>
+// ===== TAMBAHAN BARU (3 Des 2026): KUNCI PERANGKAT di menu Pengguna =====
+(function () {
+  'use strict';
+  if (typeof MASTER === 'undefined' || !document.getElementById('userStatus')) return;
+  if (!document.getElementById('userMaks')) {
+    var f = document.getElementById('userStatus').closest('.field');
+    if (f) f.insertAdjacentHTML('afterend',
+      '<div class="field"><label for="userMaks">Maks. perangkat</label><select id="userMaks">' +
+      '<option value="">Otomatis (Operator 2, lainnya 1)</option><option>1</option><option>2</option><option>3</option></select></div>');
+  }
+  var sub = document.querySelector('#page-user .subtitle');
+  if (sub) sub.textContent = 'Akun yang boleh masuk. Setiap akun terkunci di perangkat (HP/PC) yang pertama kali login; perangkat lain ditolak. Ganti HP? Tekan "Reset perangkat".';
+  var tbody = document.getElementById('userTable'), tabel = tbody && tbody.closest('table');
+  var ths = tabel ? tabel.querySelectorAll('thead th') : [];
+  var thAksi = ths[ths.length - 1];
+  if (thAksi && !tabel.querySelector('.th-perangkat')) thAksi.insertAdjacentHTML('beforebegin', '<th class="th-perangkat">Perangkat</th>');
+  var rowAsli = MASTER.user.row;
+  MASTER.user.cols = 7;
+  MASTER.user.row = function (r, act) {
+    var n = Number(r.Jml_Perangkat || 0), m = Number(r.Maks || 1);
+    var ket = n ? (n + '/' + m + ' terkunci' + (r.Perangkat_Pada ? '<br><small style="color:#6a6a66">sejak ' + esc(String(r.Perangkat_Pada).substring(0, 16)) + '</small>' : ''))
+                : '<span style="color:#6a6a66">Belum login</span>';
+    var i = (state.masters.user || []).indexOf(r);
+    var tombol = n ? '<button class="btn secondary sm" type="button" onclick="resetPerangkatUser(' + i + ')">Reset perangkat</button>' : '';
+    return rowAsli(r, '<td data-label="Perangkat">' + ket + '</td>' + act.replace('</td>', ' ' + tombol + '</td>'));
+  };
+  window.resetPerangkatUser = function (i) {
+    var r = (state.masters.user || [])[i]; if (!r) return;
+    if (!confirm('Reset perangkat untuk ' + (r.Nama || r.Email) + '?\n\nPerangkat lama tidak bisa dipakai lagi. Perangkat berikutnya yang login dengan akun ini akan menjadi kuncinya.')) return;
+    rpc('resetPerangkat', [r.ID_Pengguna], function (x) { notice(x.message); loadMaster('user'); });
+  };
+  var asliClear = window.clearMaster, asliEdit = window.editMaster;
+  window.clearMaster = function (t) { asliClear(t); if (t === 'user') $('userMaks').value = ''; };
+  window.editMaster = function (t, i) {
+    asliEdit(t, i);
+    if (t === 'user') { var v = String(((state.masters.user || [])[i] || {}).Maks_Perangkat || ''); $('userMaks').value = /^[123]$/.test(v) ? v : ''; }
+  };
+  window.saveMaster = (function (asli) {
+    return function (e, t) {
+      if (t !== 'user') return asli(e, t);
+      e.preventDefault();
+      var d = {
+        ID_Pengguna: $('userId').value, Nama: $('userNama').value, Username: ($('userUsername') || {}).value || '',
+        Email: $('userEmail').value, Peran: $('userPeran').value, Status: $('userStatus').value, Sandi: $('userSandi').value,
+        Maks_Perangkat: $('userMaks').value
+      };
+      rpc(MASTER.user.save, [d], function (r) { notice(r.message); window.clearMaster('user'); state.form = null; loadMaster('user'); });
+    };
+  })(window.saveMaster);
 })();
 </script>
 </body>
