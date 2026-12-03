@@ -611,7 +611,7 @@ window.addEventListener('unhandledrejection',function(e){t('Galat: '+((e.reason&
     <!-- ================= MASTER PENGGUNA ================= -->
     <section id="page-user" class="page">
       <button class="backlink" type="button" onclick="showPage('lainnya')">← Lainnya</button>
-      <h1 class="heading">Pengguna</h1><p class="subtitle">Akun yang boleh masuk ke aplikasi: email, sandi, dan perannya (Operator, Pemilik, Admin).</p>
+      <h1 class="heading">Pengguna</h1><p class="subtitle">Akun yang boleh masuk ke aplikasi: email, sandi, dan perannya (Direksi, Operator, Pemilik, Admin).</p>
       <div class="panel"><form onsubmit="saveMaster(event,'user')"><input type="hidden" id="userId"><div class="grid">
         <div class="field"><label for="userNama">Nama *</label><input id="userNama" required></div>
         <div class="field"><label for="userEmail">Email *</label><input type="email" id="userEmail" required></div>
@@ -644,7 +644,7 @@ window.addEventListener('unhandledrejection',function(e){t('Galat: '+((e.reason&
         <p>Pencatatan: satu transaksi = dua baris jurnal (debit dan kredit), dengan OPR dan sumber FO/INTERN.</p>
         <p>Laporan dihitung langsung dari jurnal. Akun laba rugi dimulai dari nol di setiap periode; akun neraca membawa saldo dari awal data.</p>
         <p>Jurnal yang salah dibatalkan (status Batal), tidak dihapus, dan tidak ikut laporan.</p>
-        <p class="muted">Masuk memakai email dan sandi yang dibuat Operator di Master Data &gt; Pengguna. Operator: semua fitur. Pemilik: melihat semua, tidak dapat mengubah. Admin: input dan edit transaksi Admin, serta Buku Besar transaksi Admin.</p>
+        <p class="muted">Masuk memakai email dan sandi yang dibuat Operator di Master Data &gt; Pengguna. Direksi &amp; Operator: semua fitur. Pemilik: melihat semua, tidak dapat mengubah. Admin: input dan edit transaksi Admin, serta Buku Besar transaksi Admin.</p>
       </div>
     </section>
   </div>
@@ -3195,17 +3195,18 @@ window.posWa=function(){
 (function(){
   const sel=document.getElementById('userPeran');
   if(sel&&![].some.call(sel.options,o=>(o.value||o.textContent)==='Supervisor')){const o=document.createElement('option');o.textContent='Supervisor';sel.appendChild(o);}
+  if(sel&&![].some.call(sel.options,o=>(o.value||o.textContent)==='Direksi')){const o=document.createElement('option');o.textContent='Direksi';sel.appendChild(o);}
   const rl=document.getElementById('roleLabel');
   if(!rl||typeof rpc!=='function'||typeof MutationObserver==='undefined')return;
   let lagi=false;
   const cek=()=>{
     const t=rl.firstChild;
-    if(lagi||!t||t.nodeType!==3||!/ \u00b7 Admin \u00b7 $/.test(t.textContent))return;
+    if(lagi||!t||t.nodeType!==3||!/ \u00b7 (Admin|Operator) \u00b7 $/.test(t.textContent))return;
     lagi=true;
     rpc('posPeranSaya',[],r=>{
       lagi=false;
       const t2=rl.firstChild;
-      if(r&&r.label==='Supervisor'&&t2&&t2.nodeType===3)t2.textContent=t2.textContent.replace(/ \u00b7 Admin \u00b7 $/,' \u00b7 Supervisor \u00b7 ');
+      if(r&&(r.label==='Supervisor'||r.label==='Direksi')&&t2&&t2.nodeType===3)t2.textContent=t2.textContent.replace(/ \u00b7 (Admin|Operator) \u00b7 $/,' \u00b7 '+r.label+' \u00b7 ');
     },()=>{lagi=false;});
   };
   new MutationObserver(cek).observe(rl,{childList:true});
