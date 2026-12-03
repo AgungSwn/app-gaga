@@ -761,7 +761,8 @@ function entryRows(rows,action){
   return rows.map(e=>{
     const v=e.status==='Batal';
     const canEdit=e.debit.length===1&&e.kredit.length===1;
-    const act=action?`<td class="act c-act">${v?'<span class="pill off">Batal</span>':`${canEdit?`<button class="btn secondary sm" type="button" onclick="editJ('${esc(e.id)}')">Edit</button> `:''}<button class="btn danger sm" type="button" onclick="askBatal('${esc(e.id)}')">Batalkan</button>`}</td>`:'';
+    const hapus=`<button class="btn danger sm" type="button" onclick="askHapus('${esc(e.id)}')">Hapus</button>`;
+    const act=action?`<td class="act c-act">${v?`<span class="pill off">Batal</span> ${hapus}`:`${canEdit?`<button class="btn secondary sm" type="button" onclick="editJ('${esc(e.id)}')">Edit</button> `:''}<button class="btn danger sm" type="button" onclick="askBatal('${esc(e.id)}')">Batalkan</button> ${hapus}`}</td>`:'';
     return `<tr class="${v?'void':''}"><td class="c-tgl" data-label="Tanggal">${tglId(e.tgl)}<span class="mob"> · ${esc(e.opr)} · ${esc(e.src)}</span></td><td class="c-opr" data-label="OPR">${esc(e.opr)} <span class="tag">${esc(e.src)}</span></td><td class="c-ket" data-label="Keterangan">${esc(e.ket)}${e.ktx?`<div class="muted">TX ${esc(e.ktx)}</div>`:''}</td><td class="c-deb" data-label="Debit">${ak(e.debit)}</td><td class="c-kre" data-label="Kredit">${ak(e.kredit)}</td><td class="c-jml num" data-label="Jumlah">${fmt(e.total)}</td>${act}</tr>`;
   }).join('');
 }
@@ -837,6 +838,11 @@ function loadJurnal(reset){
     $('pgInfo').textContent=`Halaman ${r.page} dari ${r.pages} · ${nf.format(r.total)} entri`;
     $('pgPrev').disabled=r.page<=1;$('pgNext').disabled=r.page>=r.pages;
   });
+}
+function askHapus(id){
+  $('modalText').textContent=`Hapus jurnal ${id} secara permanen? Baris jurnal dibuang dari pembukuan (isinya tetap tercatat di AuditLog). Untuk koreksi transaksi yang benar-benar terjadi, lebih baik pakai Batalkan.`;
+  $('modalOk').onclick=()=>{closeModal();rpc('hapusJurnal',[id],r=>{notice(r.message);loadJurnal(false);});};
+  $('modal').classList.add('on');
 }
 function askBatal(id){
   $('modalText').textContent=`Batalkan jurnal ${id}? Jurnal ditandai Batal dan tidak ikut laporan. Data tidak dihapus.`;
